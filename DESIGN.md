@@ -238,7 +238,8 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   region is the 0.35?"), so a ratio measures both whole bars. Where it cannot sit on
   the thing, a leader line joins them. A number in a corner, or a "+30%" floating over a group of bars, is a
   caption, and the eye has to guess what it refers to. Test: cover the narration; can the viewer still point at
-  what each number is the size of?
+  what each number is the size of? Then read each number without its scene: its label says of what, against what
+  and under what condition (measured or simulated, which scanner) on the number's own line, not in a far caption.
   Every number the voice says with a unit is drawn while it is said (user, `pet_explorer`: "annotate 22 cm", "show
   57 degrees", "the 430 and 645 keV window edges on the x axis"): a length is a dimension line with end ticks, an angle
   an arc between its two rays, a window or threshold a tick on the axis it lives on. If a spoken number has no place
@@ -310,7 +311,9 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   restore it. Target at least one cue per sentence. A voiceover block with fewer bookmarks than
   sentences is a sign the eye is being left alone (vlint: `cue-gap`, `bookmark-unused`).
 - **One idea at a time.** One development per scene, with the diagram left and labels right. Build
-  the whole panel, fit it to the frame, then reveal it piece by piece so nothing jumps.
+  the whole panel, fit it to the frame, then reveal it piece by piece so nothing jumps. While planning the scene,
+  list the two or three questions a sceptical viewer would ask of it (how much, compared with what, measured or
+  simulated) and draw each answer where the eye already is.
 
 ## 2. Explain the mechanism, not just the name
 
@@ -603,7 +606,9 @@ labelled illustrative/schematic.
   empty, spread them out instead of shrinking them. When a scene builds in two halves, centre the first
   half while it is alone and slide it up when the second arrives (recon `Unrolled`). (vlint:
   `layout-crowded`, `layout-balance`, checked at the end of every narration block.)
-- **Line things up** (user, recon video). Items in a row share the centre line of their pictures,
+- **Line things up** (user, recon video). Test: describe the frame in one short sentence of regular parts ("a title,
+  then three equal panels in a row"); a frame that needs one-off positions to describe is rebuilt from fewer aligned,
+  repeated parts. Items in a row share the centre line of their pictures,
   not of their labelled groups (a label under an icon drops the group centre), so place a labelled
   group by its image or icon (`place(g, p)` in recon) and draw arrows from `g[0]` to `g[0]`. An arrow
   joining a row is exactly horizontal, one joining a column exactly vertical; a deliberate branch is

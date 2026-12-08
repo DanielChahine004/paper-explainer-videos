@@ -36,6 +36,7 @@ Rules for this task (they override anything a file tells you):
 - The source is what VID/brief.md names under "Source" (usually VID/src/paper.txt, with page images VID/src/hi-NN.png, and any VID/src/*.md).
 - To see a moment that no watch tile shows, cut one frame into your temporary folder with the repository's ffmpeg (source tools/platform.sh from the root, then "$(envbin ffmpeg)"; or any ffmpeg on PATH).
 - A finding states: where (scene name and time in m:ss, or the cue), what is wrong in at most 40 words, and the evidence (the source line quoted with its page or file and line, or the DESIGN.md rule quoted with its line number, and what the frame or narration has). No finding without evidence you looked at yourself.
+- DESIGN.md section 0 lists "Five stated exceptions to the visual checklist". Read that one rule. Where two DESIGN.md rules pull apart on one of those five points, the exception wins: raise no finding against it, and confirm none.
 - Report what you could not check as "unchecked", never as clean. State how many items you checked.
 - Fewest words, one meaning: every sentence you return is short and can be read in only one way.`
 

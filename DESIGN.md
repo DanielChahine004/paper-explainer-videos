@@ -28,6 +28,14 @@ Each video should leave this file better than it found it, and this is part of f
   it; a vlint rule (`tools/vlint/README.md`) fails the build. Add one with a planted bug in its tests, and mark
   the rule here with its id, as in "(vlint: `intro-and-pulse`)". Judgement stays in this file; anything that
   can be decided from the code or the frames moves into vlint.
+- **Five stated exceptions to the visual checklist** (user, 8 Dec 2026). The rules added from the sources below sit
+  beside five older video rules that the checklist contradicts. The video rule wins in each, and a review does not
+  flag the difference:
+  1. *The concrete case comes before the overview* (Order): a viewer needs one example before a map of the parts.
+  2. *3D when the thing has a shape* (§5): depth there shows the geometry and is not decoration.
+  3. *A key entry beside the plot is allowed* (§1): some series cannot be labelled on the curve without covering it.
+  4. *Each thing appears on the word that names it, not before* (§1b): the voice explains while the picture builds.
+  5. *The closing page map shows every page* (Walking through the paper): the map recalls the route; nobody reads its boxes.
 - **Sources named in the rules.** Cleveland and McGill, "Graphical perception", J. Am. Stat. Assoc. 79 (1984)
   531-554. Tufte, *The Visual Display of Quantitative Information*, 2nd ed. (2001). Shneiderman, "The eyes have
   it", IEEE Symp. Visual Languages (1996). Mayer, *Multimedia Learning*, 3rd ed. (2021). Rougier, Droettboom and
@@ -711,8 +719,11 @@ labelled illustrative/schematic.
   wrong."), deferred nouns ("Five of those rows are one cluster. The sixth is not."), aphoristic closers ("the kind of
   number that looks like evidence"), dressed metaphors ("information loss wearing the costume of a fix"),
   significance labels ("the leg that answers the actual question"), and data as an actor ("the median hides it",
-  "the table shows it": say what the number is). Titles are plain names of what the scene shows, never coy or
-  thesis-shaped ("what 'exhausted' means"), and never label-first ("The gap: ...").
+  "the table shows it": say what the number is). A scene's title states the scene's finding as one short
+  sentence ("Deeper hits spread their light wider", not "Light spread"), in plain words and on one line (`title()`):
+  never coy ("what 'exhausted' means") and never label-first ("The gap: ..."). A scene with no finding (the opening,
+  a route map) names what it shows. The title is the only sentence on screen; §1's "Draw, don't write" governs the
+  rest (user, 8 Dec 2026; videos made before then keep their titles).
 - Use short sentences and avoid a bare "l". After the draft, read the Whisper check (the
   `== narration heard wrong` lines `voice_prepass.py` prints for any voice, in check.sh's output and in
   `run.log`: each word of a line that its own transcript has differently or not at all; Whisper

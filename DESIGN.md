@@ -1090,7 +1090,7 @@ and knows where to look for information". It is laid out like this:
    "M E V") and went to `heard_ok.txt`.
    **Measure the pace of the voice you are using.** Count the words against the length before staging: a cut after the split costs every writer (`diff_optics_engine` planned 1731 words for 8 minutes). 1464 words came to 8:23, 0.34 s a word and not 0.37, so a
    plan aimed at nine minutes for a brief that said "8 to 12" landed a third of a minute from being short.
-   Short declarative sentences with few numbers run faster than a paper's; when the brief gives a floor, aim
+   A facts brief written as plain sentences ran 0.33 s a word from the voice alone (1061 words, 5:54 with every animation), and a first plan of 1289 words was 7.5 minutes: count the plan's words against the brief's minutes before any scene is staged. Short declarative sentences with few numbers run faster than a paper's; when the brief gives a floor, aim
    the word count at the middle of the range, not at its low end.
    **A thumbnail is not evidence.** On the watch sheet the scintillation rays looked as if they left the
    crystal, and ten minutes went on the path model before one full-size frame showed every ray inside it.
@@ -1242,7 +1242,7 @@ and knows where to look for information". It is laid out like this:
    front page, so for half a second it hung in mid-air at full size while the page slid out from under it;
    it now rides the page down (`Group(page, box).animate...`); a frame faded in the same play as its card's slide hangs beside it the same way (`c12_pet_dose`): fade, then move. **An arrival waits for the move that makes room
    for it**: Fig. 8 faded in while Fig. 7 was still sliding left through the place it lands, and the two cards
-   were on top of each other for the length of the cue. Two plays, the move and then the FadeIn; a card that replaces another card in the same place waits for the first to fade out (`pet_proton_dose_dl` Result: two cross-fading cards showed both at half strength).
+   were on top of each other for the length of the cue. Two plays, the move and then the FadeIn; a card that replaces another card in the same place waits for the first to fade out (`pet_proton_dose_dl` Result: two cross-fading cards showed both at half strength). When the cue itself must bring the new thing on (`plan-action`), fade the old one out in the same play and give the arrival `rate_func=lambda u: min(1, max(0, 2 * u - 1))`, so the two never show together.
    **Read a scene's own duration from `list.txt`, never from `m_<Scene>/videos/*/*/<Scene>.mp4`.** The render
    root is shared between videos and keeps old quality folders, so that glob can match a stale 1080p60 file
    from a version that no longer exists. On capstone it made three scenes look thirty seconds too long and

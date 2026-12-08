@@ -14,7 +14,7 @@ rules: DESIGN.md
 9. Read the review sheets | build agent | tools/review.sh; DESIGN.md (Part III, step 6) | in: review sheets | out: fixes back to step 6
 10. Final render at 1080p | build agent | tools/run_v.sh; vlint quality-cap, output-resolution | in: reviewed scenes | out: narrated video, small copy, watch sheets
 11. Read the watch sheets | build agent, then supervisor | tools/watch.sh | in: watch sheets | out: fixes back to step 6, or a video ready for review
-12. Independent review, one kind of check per agent, one verifier | fresh agents, on the user's word | workflows/video-review.js | in: finished video, its source | out: confirmed findings, ranked, to the supervisor
+12. Independent review before the video is shown to other people, once per version: one kind of check per agent, one verifier | fresh agents | workflows/video-review.js | in: finished video, its source | out: confirmed findings, ranked, to the supervisor
 13. Fix each confirmed finding and render again | build agent | steps 7 to 11 | in: confirmed findings | out: corrected video
 14. Fold each lesson into a rule or a check | build agent, supervisor | DESIGN.md (section 0); vlint selftest (tools/hooks/pre-commit) | in: mistakes and viewer feedback (tools/feedback.py) | out: a sharper rule or a new lint rule, to every later video
 15. Commit, publish, send | supervisor | tools/publish.py | in: corrected video | out: the video on the viewers' site or sent to the user; viewers' notes come back to step 14

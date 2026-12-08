@@ -41,22 +41,84 @@ def _asr():
     return _ASR
 
 
+_ALIGN = None
+
+
+def _forced_starts(audio_path, toks):
+    """Forced alignment of the known script to the audio, the method WhisperX uses for English: a wav2vec2
+    letter model scores every 20 ms of audio, and the one path through the script's letters that fits best
+    gives each word's first frame. Returns ({text offset: start in s}, duration). A word with no letter in
+    it ('2019') gets no time here and is interpolated by the caller. Needs torchaudio; raises without it."""
+    global _ALIGN
+    import torch
+    import torchaudio
+    from faster_whisper import decode_audio
+
+    if _ALIGN is None:
+        bundle = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
+        _ALIGN = (bundle.get_model().eval(), {c: i for i, c in enumerate(bundle.get_labels())})
+    model, index = _ALIGN
+    wave = torch.from_numpy(decode_audio(str(audio_path), sampling_rate=16000))
+    duration = len(wave) / 16000
+    with torch.inference_mode():
+        emission = torch.log_softmax(model(wave.unsqueeze(0))[0], dim=-1)
+    ids, first = [], {}                      # letter ids of the whole script; text offset -> index of its first letter
+    for off, t in toks:
+        letters = [index[c] for c in t.upper() if c in index and c not in "-|"]
+        if not letters:
+            continue
+        if ids:
+            ids.append(index["|"])
+        first[off] = len(ids)
+        ids += letters
+    if not ids:
+        return {}, duration
+    path, _ = torchaudio.functional.forced_align(emission, torch.tensor([ids]), blank=index["-"])
+    path = path[0].tolist()                  # per frame: the letter id sounding, or blank
+    step = duration / len(path)
+    starts, prev = [], index["-"]            # first frame of each letter of `ids`, in order (a doubled
+    for frame, tok in enumerate(path):       # letter is always split by a blank frame)
+        if tok != index["-"] and tok != prev:
+            starts.append(frame * step)
+        prev = tok
+    if len(starts) != len(ids):
+        raise RuntimeError(f"forced alignment found {len(starts)} of {len(ids)} letters")
+    return {off: starts[i] for off, i in first.items()}, duration
+
+
+def _whisper_starts(audio_path, toks):
+    """Whisper's word timestamps matched to the script word by word: ({text offset: start in s}, duration)."""
+    segs, info = _asr().transcribe(str(audio_path), language="en", word_timestamps=True, beam_size=5)
+    heard = [(w.word, w.start) for s in segs for w in s.words]
+    norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
+    sm = difflib.SequenceMatcher(None, [norm(t) for _, t in toks], [norm(w) for w, _ in heard], autojunk=False)
+    found = {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            found[toks[blk.a + k][0]] = heard[blk.b + k][1]
+    return found, info.duration
+
+
 def _word_boundaries(audio_path, text):
-    """Start time of every word of `text` in the audio: Whisper's word timestamps, aligned to the
-    script word by word, interpolated by character offset where the two disagree ('4mm' for
-    'four millimetres'). Cached beside the audio as <name>.words.json."""
+    """Start time of every word of `text` in the audio, cached beside the audio as <name>.words.json.
+    WORD_TIMES=align (default): forced alignment of the script to the audio (about half the timing error of
+    Whisper's word timestamps on laser_rt, measured at words after a pause); falls back to Whisper where
+    torchaudio is missing (a Mac) or the alignment fails. WORD_TIMES=whisper: Whisper's word timestamps.
+    Words neither method timed ('4mm' for 'four millimetres') are interpolated by character offset."""
     side = Path(audio_path).with_suffix(".words.json")
     if side.exists():
         return json.loads(side.read_text())
-    segs, info = _asr().transcribe(str(audio_path), language="en", word_timestamps=True, beam_size=5)
-    heard = [(w.word, w.start) for s in segs for w in s.words]
     toks = [(m.start(), m.group()) for m in re.finditer(r"\S+", text)]
-    norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
-    sm = difflib.SequenceMatcher(None, [norm(t) for _, t in toks], [norm(w) for w, _ in heard], autojunk=False)
-    anchors = {0: 0.0}
-    for blk in sm.get_matching_blocks():
-        for k in range(blk.size):
-            anchors[toks[blk.a + k][0]] = heard[blk.b + k][1]
+    found = None
+    if os.environ.get("WORD_TIMES", "align") == "align":
+        try:
+            found, duration = _forced_starts(audio_path, toks)
+        except Exception as e:
+            print(f"[words] forced alignment unavailable ({type(e).__name__}: {e}); using Whisper's word times", flush=True)
+    if found is None:
+        found, duration = _whisper_starts(audio_path, toks)
+    info = type("Info", (), {"duration": duration})
+    anchors = {0: 0.0, **found}
     anchors[len(text)] = info.duration
     xs = np.array(sorted(anchors))
     ys = np.maximum.accumulate(np.array([anchors[x] for x in xs]))

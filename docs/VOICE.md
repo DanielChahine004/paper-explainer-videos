@@ -21,9 +21,13 @@ narration on the first draft render and caches it, and later renders reuse it.
    stops a mumbled, truncated or hallucinated sentence from reaching the video.
 5. **Joined and trimmed.** Sentences are joined with 0.28 s pauses, trailing silence is trimmed,
    and the result is saved as mp3.
-6. **Word timings.** Whisper transcribes the final audio again (on the CPU) with word timestamps. These
-   are aligned to the script so each `<bookmark/>` gets an exact time, which `self.at("x", ...)` waits
-   for. The timings are cached beside the audio as `<name>.words.json`.
+6. **Word timings.** The script is force-aligned to the final audio on the CPU: a wav2vec2 letter model
+   (torchaudio, about 360 MB, fetched on first use) finds where each word starts, the method WhisperX uses.
+   Each `<bookmark/>` gets its word's time, which `self.at("x", ...)` waits for. On `laser_rt`, at 197 words
+   after a pause, half the starts fell within 23 ms of the audible start, against 45 ms for Whisper's word
+   timestamps. Where torchaudio is missing (a Mac) or with `WORD_TIMES=whisper`, Whisper's word timestamps
+   are used instead. The timings are cached beside the audio as `<name>.words.json`; delete that file and the
+   folder's `cache.json` entry to time a line again.
 
 ## Writing narration that the voice reads well
 

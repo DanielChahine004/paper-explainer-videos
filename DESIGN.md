@@ -985,7 +985,7 @@ and knows where to look for information". It is laid out like this:
    wandered outside its scenes is caught rather than merged. Expect every writer to also edit its copy's
    `render.sh` so `run_v.sh` will run, and to hand that edit back: do not take it.
    In the plan, put each block's action lines directly under that block, or `plan --check` reports every mark twice,
-   and name no scene after a manim class (`Camera`, `Cylinder`, `Matrix`: check the headings against `dir(manim)` before writing the plan).
+   and name no scene after a manim class (`Camera`, `Cylinder`, `Matrix`; vlint: `shadows-manim` reads the plan's headings too).
    **A writer's copy holds only what its `render.sh` lists.** geant4 handed five writers a base script that
    still carried two finished scenes as examples of the house style, and a `render.sh` naming only the
    writer's own. `scene-list` is an error (a class defined and not in SCENES), so every one of the five hit
@@ -1070,7 +1070,7 @@ and knows where to look for information". It is laid out like this:
    - **A helper is tested at the sizes and angles the plan will ask of it, not once.** Found by writers who
      could not edit them: `dim_line`'s label lands on the line when the line is diagonal; `flag_at` below
      h = 0.36 hangs its pennant under its own foot; `under()` writes its layer names where a scene's top-left
-     label goes; `stack_frame`'s centre includes its name. And `lab("+")`, `lab("=")` are Typst markup again
+     label goes; `stack_frame`'s centre includes its name. And `lab("+")`, `lab("=")` are Typst markup again (vlint: `gx-tex`)
      (they set as "1." and nothing); write `$+$`, `$=$`.
    - **A note that gives a size has to be added up by whoever writes it.** "A dashed column to the top of the
      frame" above a six-place stack left one unit of column, and the ghost pile floated in it clear of the real
@@ -1099,14 +1099,14 @@ and knows where to look for information". It is laid out like this:
      look for the gap.
    - **A plan note is rewritten once the lead has stopped deciding.** The first draft of the notes still
      held the arithmetic ("at (5.9... keep both inside x < 6.7: centres (3.3, -2.3)"); a writer cannot tell
-     which half of such a sentence is the instruction. Grep the plan for `??` and `...` before the split.
+     which half of such a sentence is the instruction. A `??` or `...` left in a plan note is flagged (vlint: `plan-placeholder`).
      The notes that still did not add up were found by writers and reported, not silently obeyed, because
      the brief said to move the minimum and say so (a frame 2.3 tall round tags that hung below it).
    - **A thing alone on screen is sized for the frame, not for a label.** Wrong shows one failure at a time
      under a road of five stations; at label size (a message at 0.14 a character, a crystal 3 units wide)
      sixty per cent of the frame was empty in every settled sheet, and no rule minds: `layout-balance` is a
      note. The lead's sheet pass scaled each one up.
-   - `GrowArrow` on a `CurvedArrow` crashes CE (`scale_tips`): `Create` it. A shell heredoc holding an
+   - `GrowArrow` on a `CurvedArrow` crashes CE (`scale_tips`): `Create` it (vlint: `grow-curved-arrow`). A shell heredoc holding an
      apostrophe fails under this harness's Git Bash: write the file with the Write tool.
    - Whisper again, on a video full of file names: `'dot' not heard`, `'c make lists dot' heard as
      'cmakelist'`, `'dot jason' heard as 'json'`, `'num pie' heard as 'numpy'` are all the voice saying it
@@ -1253,7 +1253,7 @@ use plain LaTeX or Unicode. Every video renders with GX since the 2026-10-25 des
 - A wait that ends between frames is held as a frame sampled just inside the next animation, so the
   first stroke of a Write sat on screen for the whole pause. `Narrated.wait` now snaps every wait to
   the frame grid; a scene not built on `Narrated` must do the same.
-- No scipy in the GX venv (write the numpy), no `rate_functions` module (common_gx gives a
+- No scipy in the GX venv (write the numpy; vlint: `scipy-import`), no `rate_functions` module (common_gx gives a
   namespace), and a translucent fill can come out opaque (`slab_crlb` Intro's grease hid the SiPMs:
   lower `fill_opacity`).
 metamono (15 scenes, 10 min) builds in 1:49, against 6:07 on CE. 3D gains most (a 20 s 3D scene:
@@ -1298,8 +1298,8 @@ CE 607 s, GX 12 s). ManimGL was ruled out: different API, no voiceover.
 - Never name a scene class after a manim object (`Flash`, `Circle`, `Dot`, `Line`...) (vlint: `shadows-manim`).
 
 **Manim 0.19**
-- `LaggedStartMap` crashes; use `LaggedStart(*[...])`.
-- `MathTex("")` fails.
+- `LaggedStartMap` crashes; use `LaggedStart(*[...])` (vlint: `lagged-start-map`).
+- `MathTex("")` fails (vlint: `mathtex-empty`).
 - `Tex` options are set at creation.
 - `match_y` takes a Mobject; for a point use `.set_y(p[1])`.
 - Never `FadeIn(x)` and `Indicate(x)` (or `Circumscribe`) on the same mobject in one `play`: fade in first, then

@@ -187,7 +187,18 @@ def runtime():
     return ok
 
 
+def cap():
+    """The static baseline holds no more findings for a rule than the rule is allowed (baseline.py: CAP, FROZEN)."""
+    from .baseline import CAP, over_cap
+
+    over = over_cap()
+    for r, n, allowed in over:
+        print(f"  rule {r}: {n} baselined findings, allowed {allowed}: fix them or retire the rule, do not baseline more")
+    print(f"cap    : {'FAILED' if over else 'ok'} (at most {CAP} baselined findings a rule; older rules frozen)")
+    return not over
+
+
 def run():
     load_rules()
-    results = [static(), output(), runtime()]
+    results = [static(), output(), runtime(), cap()]
     return 0 if all(results) else 1

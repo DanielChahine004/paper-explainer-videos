@@ -217,6 +217,11 @@ def shadows_manim(s):
         for t in targets:
             if t in names:
                 yield st, f"'{t}' shadows manim.{t}"
+    from .plan import load
+    plan = load(s.path.parent)
+    for name, sc in (plan.scenes.items() if plan else ()):
+        if name in names:
+            yield ("plan.md", sc.line), f"the plan names a scene '{name}', which is a manim class"
 
 
 # ---- narration and cues ----------------------------------------------------------------------------------------
@@ -486,6 +491,8 @@ def gx_tex(s):
                     yield a, f"\\$ is set as the word 'dollar': {v[:40]!r}"
                 if i == 0 and re.match(r"\s*([+\-]|\d+\.)\s", v):
                     yield a, f"set as a Typst list item: {v[:40]!r}"
+                if i == 0 and v.strip() in ("+", "-", "="):
+                    yield a, f"a lone {v.strip()!r} is Typst markup (write $ {v.strip()} $): {v[:40]!r}"
                 if i == 0 and re.match(r"\s*=+\s", v):
                     yield a, f"a leading '= ' is a Typst heading mark and is dropped (write $=$): {v[:40]!r}"
 

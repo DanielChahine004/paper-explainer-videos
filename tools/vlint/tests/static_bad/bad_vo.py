@@ -130,6 +130,19 @@ class Flash(Narrated):  # expect: shadows-manim, scene-protagonist
             self.at("k", Indicate(eq[3]))
 
 
+from scipy.stats import norm  # expect: scipy-import
+
+
+class Design(Narrated):
+    def construct(self):
+        a = Dot()
+        arc = CurvedArrow(LEFT, RIGHT)
+        self.play(LaggedStartMap(FadeIn, VGroup(a)))  # expect: lagged-start-map
+        e = MathTex("")  # expect: mathtex-empty
+        self.play(GrowArrow(arc))  # expect: grow-curved-arrow
+        s1 = lab("+")  # expect: gx-tex
+
+
 class Circle(Narrated):  # expect: shadows-manim
     def construct(self):
         config.pixel_height = 2160  # expect: quality-cap

@@ -1,7 +1,7 @@
 # plan_bad: staging plan
 
 ## One
-focus: `sh` -- the shell the scene is about
+focus: `sh` -- the shell the scene is about, at (5.9... ?)  <!-- expect: plan-placeholder -->
 
 > The [a]shell opens out, and the [b]box is named again.
 
@@ -22,3 +22,6 @@ focus: `det` -- the detector the scene is about
 
 f  the detector gives way to the arrow  -- a reading is really a direction
 g  mark: the detector is named again  -- the width is the thing that changed
+
+## Camera <!-- expect: shadows-manim, plan-missing -->
+focus: `x` -- a shape

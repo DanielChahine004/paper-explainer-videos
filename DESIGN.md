@@ -57,8 +57,7 @@ its answer torn off, a hologram on an empty table, a prism and "why exactly does
 screen while the first sentences say what the paper is for, as something the viewer can see: the measurement no one
 can make directly, the two profiles that do not match, the step that fails. Authors and journal get one clause after
 that, or only the page. Draw the question as a visible gap (the dose missing under the PET profile, a "?" where the
-answer will sit) and fill that same gap in that same picture at the end (vlint: `opening-citation`, which found 27 of
-67 videos opening on the document).
+answer will sit) and fill that same gap in that same picture at the end (vlint: `opening-citation`).
 
 | Resource | What the viewer wants to leave with | Shape of the video |
 |---|---|---|
@@ -140,8 +139,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   about 3 short lines per scene besides titles and diagram labels. A spec list becomes a drawing of
   the object with dimension arrows. A pipeline becomes the data passing through its stages. Specs that
   differ in kind become tiles, each a picture of the thing plus a number. Any `Tex` holding more than
-  about 3 words is a candidate for a shape (vlint: `long-text` warns past 8 prose words; numbers and
-  units don't count).
+  about 3 words is a candidate for a shape (vlint: `long-text`).
 - **Script the picture in the viewer's head, moment by moment** (user, after `pet_diffusion`: "what should the
   user be envisioning reading this section, what image should they have in their head at every moment and how
   can i illustrate that best so they have a faithful mental model of everything"). For every sentence, write down
@@ -166,9 +164,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   as it would in reality: a part is removed, a quantity in it grows, it is cut open, it is stacked, it travels.
   Graphs, bars and metrics live alongside it when the scene is about a measurement, and the figure stays put while
   they come and go. The failure this replaces is a scene of four unrelated panels, each built on its own
-  bookmark and faded out before the next (vlint: `scene-protagonist` warns when the busiest picture in a scene is
-  acted on in under 60% of its narration blocks; calibrated on this repo, where the median scene reaches half and
-  a scene built round one figure reaches three quarters). A decorative copy of the subject parked in a corner and
+  bookmark and faded out before the next (vlint: `scene-protagonist`). A decorative copy of the subject parked in a corner and
   never touched is the tell: that is the thing the scene should have been built on.
   To look closer at a part, enlarge the figure about that part and shrink it back (`fig.animate.scale(2.5, about_point=p)`),
   rather than opening an inset copy beside it: 3Blue1Brown's commonest transition is a camera move onto the part,
@@ -218,13 +214,12 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   ("sinogram → OSEM → CNN → image") explains nothing the narration doesn't. Each node is a picture of the
   thing with a one-word label under it: the sinogram as a thumbnail, the reconstruction as a detector ring
   with lines, a network as layers of nodes joined by edges, the image as the image. Keep a text box only
-  where there is nothing to draw (vlint: `text-chain` warns at 3 text-only boxes joined by arrows).
+  where there is nothing to draw (vlint: `text-chain`).
 - **Build on what is already on screen.** Once a thing is drawn, its properties are shown on it rather
   than beside it: an edge is a band on the profile across the object, a blur is that profile going soft,
   a width is a double arrow across the thing, contrast lost is a bar from the peak reached to the true
   peak, a weight is the shading of the voxels a line crosses. A dashed line on the image shows where
-  the profile runs. The narration word that names the property carries the cue (vlint: `property-scope`
-  warns when "width", "edge", "contrast" and the like have no bookmark within 6 words before them).
+  the profile runs. The narration word that names the property carries the cue (vlint: `property-scope`).
 - **One thing that reports two readings is drawn once** (user, `pet_nn_timestamp` Intro: "using two sipm arrays here
   wasn't good illustrative use to show the recording of counts and timing"). Two copies of the same detector, one
   shaded by each reading, read as two detectors. Draw the one array, open up one element beside it (its pulse: the
@@ -243,8 +238,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   Every number the voice says with a unit is drawn while it is said (user, `pet_explorer`: "annotate 22 cm", "show
   57 degrees", "the 430 and 645 keV window edges on the x axis"): a length is a dimension line with end ticks, an angle
   an arc between its two rays, a window or threshold a tick on the axis it lives on. If a spoken number has no place
-  in the picture, say it without the unit or cut it (vlint: `number-undrawn` warns when a spoken number with a unit
-  is nowhere on screen during its sentence).
+  in the picture, say it without the unit or cut it (vlint: `number-undrawn`).
   A spec read out as a line of text beside the drawing breaks the same rule (user, `pet_nn_timestamp` Clock: "'3mm each'
   coulda been labelled on the diagram, and even the 64 sipms could've been numbered"). A count is the things
   themselves, numbered as they appear; a size per item is a dimension line on one item; a thickness is a side view with
@@ -252,8 +246,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   A number that changes keeps the old value readable: say the old value on one bookmark and the change on the next,
   and when the comparison is the point, leave the old value on screen beside the new (user, `pet_nanocomposites`
   Composite: "the 1.02 -> 1.5 bar expansion happened too quickly, couldn't read 1.02"; it now shows a grey "plain"
-  bar under which the "with grains" bar grows). vlint: `number-flash` warns when a number is replaced or removed
-  less than 1.5 s after it appeared.
+  bar under which the "with grains" bar grows) (vlint: `number-flash`).
 - **Name every colour series on screen** (user, `pet_explorer` Coverage: "a key for the blue and orange lines").
   When two or more colours mean different things (two scanners, two methods, measured and simulated), each gets its
   name on screen as it appears: a label beside the curve, or a key entry (a short swatch of the line and its name).
@@ -268,8 +261,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   narration says"). The particle travels to the cell, its shell comes apart, the message slides out inside.
   Turn it around too: **cue a thing only where the narration gives the cue a purpose.** A pulse that marks
   nothing the voice is doing anything with is decoration, and it teaches the eye to ignore the next one
-  (vlint: `pulse-for-event` warns when a clause says something is done to a thing on screen and the cue neither
-  moves nor changes anything — `CHANGE` lists what counts).
+  (vlint: `pulse-for-event`).
 - **Write the cue before the picture.** For each clause ask what the viewer should see *happen*, then build the
   object that can do it. A scene whose cues are mostly "something new appears" is a slideshow with a voice over
   it; one whose cues are mostly "the thing on screen does something" is an explanation. `vlint cues <video>`
@@ -287,8 +279,7 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   whole equation written at once and then talked over leaves the viewer hunting for "that minimum" or "the
   exponent" (user, `zzb_slab`: "when speaking about parts of the equations they don't pulse or get signalled
   in any way, so it's hard to track"). Every symbol the voice names (a term, a factor, a limit, an
-  inequality sign) is a cue (vlint: `equation-talked-over` warns when a multi-part `MathTex` is written
-  whole in a block that cues none of its parts).
+  inequality sign) is a cue (vlint: `equation-talked-over`).
   Leave the end of a line free: after the last cue, let the speech finish over a still frame.
 - **Steer the eye the whole time** (user, laser review). The voice should never talk about one part of the
   screen while the eye is free to wander elsewhere. Every object, region or number the narration names
@@ -364,7 +355,7 @@ concrete choices (what is computed, what is kept). Give derivations one line at 
   narration only names and give it its own scene (`mouse_pet` Motion).
 - **Show the algebra move by move** (user, liquid_tc). When the narration substitutes, rearranges,
   expands, factors, cancels or solves, the terms move on screen; one equation never fades out for the
-  next to appear. Map the parts by hand (split the MathTex into the pieces that move):
+  next to appear (vlint: `algebra-shown`). Map the parts by hand (split the MathTex into the pieces that move):
   - substitute: light the symbol and its definition, then `TransformFromCopy(defn[k], new[j])` flies
     the definition into the slot while the old symbol fades out, `ReplacementTransform` for the rest;
   - expand, collect, rearrange, divide through: `TransformMatchingShapes(old, new)` (or
@@ -373,7 +364,7 @@ concrete choices (what is computed, what is kept). Give derivations one line at 
   - cancel: `Cross` the pair, then remove it;
   - keep the earlier line on screen when the derivation is a stack (`TransformMatchingShapes(d2.copy(), d3)`).
   In ManimGX, `key_map` together with a `TransformFromCopy` into the same target crashes: map the parts
-  explicitly instead (vlint: `algebra-shown` warns when such a block moves no term).
+  explicitly instead.
 
 ## 3. Make the physics visible
 
@@ -438,22 +429,12 @@ labelled illustrative/schematic.
 - **Numbers come from the extracted text or tables, never from memory or a summary.** Grep the
   source for every number in the script before the draft (`shell_pet`: 3.66 from memory was 3.59).
   Work counts out from the source. Show the source's precision, formatted per metric, not per
-  magnitude (`liquid_tc`: 1.512 became 1.51). (vlint: `number-unsourced`, which reads `src/*.txt` and
-  holds every decimal and every whole number from 13 up, spoken or on screen, against it. A correct
-  rounding of the source's number passes, and so does the same number written another way ("ten million"
-  for "10 million", 0.93 for 93%); a page or figure number is a place, not a value. A table the PDF holds
-  as an image is not in the text at all, so its numbers are flagged too (`pet_hetero_nn`, Tables II and
-  IV): read them off the page render and say so on the line. A number the
-  video computed keeps its line with `# vlint: ignore[number-unsourced] computed: ...`, which is also
-  the list of what the screen must label as ours.)
+  magnitude (`liquid_tc`: 1.512 became 1.51) (vlint: `number-unsourced`). A table the PDF holds as an
+  image is not in the text, so its numbers are flagged (`pet_hetero_nn`, Tables II and IV): read them off
+  the page render and say so on the line. A number the video computed keeps its line with
+  `# vlint: ignore[number-unsourced] computed: ...`, which is also the list of what the screen must label as ours.
   **The rule being silent is not the numbers being right** (geant4, its first real build: it raised nothing,
-  and planted errors showed why). Three holes, closed the same day: `tools/sync.sh` did not copy `src/` to
-  the render root, so under `check.sh` and `render.sh` the rule found no source and stood down; a label
-  helper that wraps its argument (`num(t)` builds `r"\textbf{" + t + "}"`) was not recognised as one, so
-  every bold number on screen, which is every headline number, went unread (a planted 17 000 and 972 400
-  passed); and the reference list and the `[12, 13]` citation marks hold nearly every year and small whole
-  number (a planted 1997, 238 and 70 all "matched"), so both are now left out of the source. That rule
-  still catches a number from nowhere, not a number in the wrong place.
+  and planted errors showed why). The rule catches a number from nowhere, not a number in the wrong place.
   **So every fact is cited where it is planned.** Under each narration block of `plan.md`, one line per
   source: `cite: p8 "1.38 ± 0.06 for HMC-208"` (a quote, matched on that page of the PDF by paperstore's rules:
   case, spacing, ligatures, dashes and line-end hyphens ignored; on a two-column page the extracted text interleaves the columns line by line, so a quote must sit inside one printed line, and
@@ -551,8 +532,7 @@ labelled illustrative/schematic.
 - Put `<bookmark mark='x'/>` directly before the noun or number, glued to it:
   `"captured at a <bookmark mark='act'/>luminescence centre"`. Then use `self.at("x", anim)` from
   `common.Narrated`, which waits for the bookmark and plays the animation. Cues follow the text's order,
-  each bookmark once (vlint: `bookmark-missing`, `-order`, `-duplicate`, `narration-markup`, and
-  `bookmark-unfired` at render time).
+  each bookmark once (vlint: `bookmark-missing`, `-order`, `-duplicate`, `-unfired`, `narration-markup`).
 - **Things appear in the order the sentence names them** (user, `pet_3dcnn_tof`: "should've shown the
   crystal first since it was first mentioned, and then shown the sipms - in step with the words"). Give
   each named part its own bookmark, even inside one sentence, and lay the parts out in that order, left
@@ -562,7 +542,7 @@ labelled illustrative/schematic.
   visually, synchronised"). Every clause that names a thing, a step or a number gets its own bookmark and
   its own cue, so the picture moves roughly every three to four seconds and never stands still for ten.
   Count words, not sentences: a block can look busy on average and still hold one frame through
-  thirty words of talking (vlint: `cue-gap`, 24 words ≈ 9 s). The tail of a block counts too — a last
+  thirty words of talking (vlint: `cue-gap`). The tail of a block counts too — a last
   sentence delivered over a finished picture is the commonest dead stretch. A continuous change the clauses describe
   (a tracker sweeping, a dot walking, a cloud filling) serves each of them: split it at their bookmarks, one leg each.
 - **Let the payoff land.** Where a scene's result arrives (the curves meet, the answer fills the gap), hold 1.5 to 3 s
@@ -604,47 +584,30 @@ labelled illustrative/schematic.
   the title: columns for things compared side by side, rows for stages, flow left to right and top to
   bottom. Keep at least ~0.3 units between panels; when they nearly touch while part of the screen is
   empty, spread them out instead of shrinking them. When a scene builds in two halves, centre the first
-  half while it is alone and slide it up when the second arrives (recon `Unrolled`). (vlint:
-  `layout-crowded`, `layout-balance`, checked at the end of every narration block.)
+  half while it is alone and slide it up when the second arrives (recon `Unrolled`) (vlint: `layout-crowded`, `layout-balance`).
 - **Line things up** (user, recon video). Test: describe the frame in one short sentence of regular parts ("a title,
   then three equal panels in a row"); a frame that needs one-off positions to describe is rebuilt from fewer aligned,
   repeated parts. Items in a row share the centre line of their pictures,
   not of their labelled groups (a label under an icon drops the group centre), so place a labelled
   group by its image or icon (`place(g, p)` in recon) and draw arrows from `g[0]` to `g[0]`. An arrow
   joining a row is exactly horizontal, one joining a column exactly vertical; a deliberate branch is
-  clearly diagonal (> ~12 degrees). Titles sit at `to_edge(UP, buff=0.85)`, clear of the nav chips.
-  (vlint: `arrow-skew` warns at 0.6-12 degrees off axis, `title-margin` when a title's top is
-  within 0.75 of the frame edge.)
-- **Air under the title** (user, laser_rt BeamTime). When the title moves, the content below moves with it: keep
-  ~0.2 between the title's baseline and any shape, image or diagram (a subtitle may sit closer).
-  (vlint: `title-gap`.)
+  clearly diagonal (> ~12 degrees). Titles sit at `to_edge(UP, buff=0.85)`, clear of the nav chips
+  (vlint: `arrow-skew`, `title-margin`).
+- **Air under the title**: keep ~0.2 between the title's baseline and any shape, image or diagram (vlint: `title-gap`).
 - **Label curves beside them, never on them** (user, recon video). A curve label goes next to one data point on
   the open side (left of a rising stretch, below-right of the last points), not centred on the peak
   where the line runs through it. A comparison arrow between two captions runs straight between
   them; it never ends inside a caption. The same holds for every stroke: a dimension line, a track or a
   frame edge stops short of a word or passes on its far side (pet_photon_ml: "the text LYSO is hidden behind
-  the dimension line"). (vlint: `ink-through-label`, an error, for any stroke touching or crossing a label's
-  letters in the pixels -- a Line struck across a whole word is read as meant; `label-on-ink` for a label
-  sitting on a drawing; `arrow-over-label` for an arrow that ends inside a text.)
-- **A reading goes beside a bar thinner than the number** (user, capstone 1:19). A number belongs on the
-  thing it measures, but "on" means beside it at the right height once the thing is narrower than the text:
-  capstone's `53%` was centred on a 0.42-wide score bar, so both of the bar's edges ran through the digits.
-  `label-on-ink` cannot see this -- it asks what share of the label's box is foreign ink, and a two-pixel
-  outline is three percent of it. (vlint: `label-overhang`, which asks the narrow question that survived the
-  corpus: a drawn shape of real width, much narrower than the text, at least twice its height -- a bar, a
-  column, a gauge -- lying strictly inside the text's box. Asked loosely it is the bounding-box question
-  `shape-overlap` and `line-over-label` were cut for: 106 findings, of which a `+` inside its own circle and
-  sixty hairlines crossing a number. Narrowed, 8 over 45 videos, one per video, each one readable.)
+  the dimension line") (vlint: `ink-through-label`, `label-on-ink`, `arrow-over-label`).
+- **A reading goes beside a bar thinner than the number**: place it beside the bar at the right height, never centred across it (vlint: `label-overhang`).
 - **Moving curves are polylines** (user, laser_rt Bragg sweep). A curve rebuilt every frame (`always_redraw`) is drawn
   with `VMobject().set_points_as_corners(points)` from a fixed, dense sample set, extra-dense around
-  any peak or edge. `ax.plot` at a fixed step samples a narrow peak at a different height each frame
-  and its Bezier smoothing overshoots at the edge, so a sweeping Bragg peak flickers. (vlint:
-  `redraw-plot`.)
+  any peak or edge (vlint: `redraw-plot`).
   The function itself must also be smooth in the parameter: a singular core sampled on a grid that
   moves with it (a Bragg peak at z = R, renormalised by its sampled maximum) pumps the whole curve
   as the peak crosses grid points. Average singular parts over each grid cell (integrate them
-  exactly). (vlint: `redraw-jitter` steps each animated ValueTracker through its range, redraws the
-  curves and flags heights that reverse direction again and again.)
+  exactly) (vlint: `redraw-jitter`).
 - **Space rows by what is drawn in them** (user, laser_rt beam-spread cones). A row of shapes drawn to scale (cones, bars,
   spectra) gets the room its biggest member needs: compute each shape's real extent and place the
   rows from that, never on a fixed pitch. A caption sits above the tallest shape, not above the
@@ -681,18 +644,12 @@ labelled illustrative/schematic.
 - Spell out what must be said ("S i P Ms" is read "miz": say "S i P M detectors", `mono_review`):
   - numbers: "one point eight two";
   - units: "millimetres";
-  - acronyms letter by letter: "L S O", "E M", "M R", "O S E M". Written in capitals, the voice reads them as
-    words ("EM" came out as "em", "MR" as "mister", `pet_fbsem`). Only the ones said as words stay, such as PET
-    and MAP (vlint: `acronym-unspelled`, whose list is `SAID_AS_WORD`). The spacing is for the voice only: on
-    screen the acronym is written as the paper writes it, "MRI", "DDIM", "HFS-SDE" (user, `pet_diffusion`: "the
-    letters may need to be seperated for the pronounciation but not in the videos text"; vlint:
-    `acronym-spaced-on-screen`). An abbreviation a viewer may not know is said in full the first time, "magnetic
-    resonance, or M R, scan" (user, `pet_dl_recon`: "build for mr? - you mean MR like magnetic resonance?");
+  - acronyms letter by letter: "L S O", "E M", "M R", "O S E M"; only the ones said as words stay, such as PET
+    and MAP (vlint: `acronym-unspelled`, whose list is `SAID_AS_WORD`). On screen the acronym is written as the
+    paper writes it, "MRI", "DDIM" (vlint: `acronym-spaced-on-screen`). An abbreviation a viewer may not know is
+    said in full the first time, "magnetic resonance, or M R, scan" (user, `pet_dl_recon`);
   - chemical names: "caesium iodide", not "CsI";
   - a letter used as a label is a capital: "panel A", "site B", never "panel a" (vlint: `letter-label-lowercase`).
-    Kokoro reads a lone A before a lower-case word as the article, a quick "uh" run into the word before
-    (`c12_pet_dose`: "a P M M A block" was heard as "P M Emma"), so `voices.py` pins every lone capital A that does not
-    open a sentence to its letter name; a sentence-opening "A" stays the article.
 - **Full spoken sentences** (user, twice: `subseasonal_pbc`, "more full sentences, less ';-style' appendages";
   `celeritas_optical`, "speaking with ; kind of pauses can be confusing"). A phrase without its own verb, hung on after
   a colon, semicolon, dash *or comma*, reads like slide notes; the voice pauses flatly and the listener loses which noun
@@ -732,9 +689,7 @@ labelled illustrative/schematic.
   Whisper spelling a name it does not know. So the same word across many scenes means listen once, not
   rewrite. If it is said wrongly, respell it for the voice; if it is right, put it in `<video>/heard_ok.txt`
   (one word per line), which stops that word being reported and leaves the next real one visible.
-- **No watch order** (user, `pet_hetero_nn`: "the videos dont have a particular watch order"). Never say "the
-  previous video" or "the next video": viewers arrive from the catalogue, a playlist or the reels feed in any
-  order. Name the other paper, or say it "has a video of its own" (vlint: `watch-order`).
+- **No watch order**: name the other paper, or say it "has a video of its own" (vlint: `watch-order`).
 - **Name the subject again when a scene opens** (user, `pet_explorer`: "try to avoid pronouns/indirect references if they haven't been mentioned recently"). A pronoun or a back-reference ("each caught pair", "their",
   "this") points only at something said in the last sentence or two; after a cut, a new title or a pause, say the
   thing in full: "When an annihilation sends its two photons into the ring, the two detectors they strike define a
@@ -759,8 +714,8 @@ labelled illustrative/schematic.
   number inside a fixed-in-frame group left a stray unfixed glyph on screen). Build each value as its own fixed-in-frame
   label and FadeOut/FadeIn between them.
 - Scale every part from one unit and write the conversion down (`wt_pet` Sparse was built 10× too
-  big). Fix text in frame with `add_fixed_in_frame_mobjects`, which shows it at once: `self.remove`
-  it straight after, then FadeIn/Write it on its cue (vlint: `fixed-frame-early`). Rotate at about
+  big). After `add_fixed_in_frame_mobjects`, `self.remove` the text, then introduce it on its cue (vlint:
+  `fixed-frame-early`). Rotate at about
   0.1 rad/s, and only while the object is being discussed.
 - Ambient camera rotation turns the camera about the origin, so an object placed off-centre (a globe shifted left
   to leave room for fixed-in-frame text) orbits across the screen and under that text. Turn the object about its
@@ -787,8 +742,7 @@ labelled illustrative/schematic.
   person reappears"). Adding something to fix the order (back arcs, body, front arcs) and then introducing it on a
   later cue shows it whole until the cue, then the intro restarts it from nothing. Re-add at the cue instead, in the
   same step as the play: `self.remove(front); self.play(FadeIn(body), Animation(front))` puts the body between
-  the halves with no frame between (vlint: `intro-of-visible`, an error, fires when a frame showed the thing before
-  its intro). Split a ring into two contiguous arcs, the half behind the axis and the half in front; points picked
+  the halves with no frame between (vlint: `intro-of-visible`). Split a ring into two contiguous arcs, the half behind the axis and the half in front; points picked
   by a sign test from one loop join across the gap with a chord.
 - When a title moves down, content placed at fixed y values can collide with it; place content with
   `top_at()` instead (scintillation's stage headings overlapped the lowered title by 84%).
@@ -802,17 +756,15 @@ labelled illustrative/schematic.
   and any plot level off it while planning, and put them in the plan note. A frame holds a whole label or none of it,
   and every edge lies in the white between curves: a box set by eye floated above its curve and its neighbour's
   bottom ran along a row of points (pet_photon_ml, user: "the bounding box might be misplaced"). Where two series
-  touch, frame the stretch where they part. (vlint: `fig-box-cut` reads the figure under each `fig_box` edge.)
-- **Pointer boxes on a lifted figure are never white** (user, `pet_dl_recon`: "white bounding box on white image -
-  not a good idea"). Paper figures sit on white, so use the colour of what is pointed at (the method's colour,
+  touch, frame the stretch where they part (vlint: `fig-box-cut`).
+- **Pointer boxes on a lifted figure are never white**: use the colour of what is pointed at (the method's colour,
   BAD_C for the worse result) or TEAL_L as the neutral (vlint: `pointer-white-on-page`).
 - **Open on the paper's front page** (user, `pet_explorer`: "show a shot of the front page of the paper at the start too so it's recognisable"): a video that explains a paper or a resource shows page 1 in its first
   seconds, so a viewer who has seen the paper recognises it. `tools/front_page.sh <video>` writes
   `assets/front.png` from the first `src/*.pdf`, and `front_page()` (common) frames it. The voice names the journal,
   the year and the authors while a box marks the author line, then the box moves to the title as the voice says
   what the paper reports (`pet_explorer` Intro). A collaboration paper's page 1 can be all author list with
-  no abstract (`pico40l`): look at the page before the plan names what a box frames (vlint: `front-page`, a warning, fires when a script credits an "et al." paper and
-  never calls `front_page()`).
+  no abstract (`pico40l`): look at the page before the plan names what a box frames (vlint: `front-page`).
   Make those boxes with `ink_box(page, y0, y1, color)`, not a hand-set `px_box` (user, `pet_neuroexplorer`: "the bounding box cuts into the title here"): it grows the
   rows to whole lines and spans the widest one, so no letter sits on the frame (vlint: `front-box-cut`).
   Its padding also backs off any edge that would land on ink, because a superscript or a descender from the
@@ -821,13 +773,10 @@ labelled illustrative/schematic.
   the running head may still leave no clear gap at all; box the abstract's opening claim instead, which the
   voice can name just as well.
   Say the authors in one short clause (user, `pet_recon_free`: "no need to speak about the authors for too long"): the first author or the group, never a list of
-  names and institutions. The front page already shows them all (vlint: `authors-brief`, a warning, fires on an
-  author sentence in the first scene longer than 20 words or naming three or more people).
+  names and institutions. The front page already shows them all (vlint: `authors-brief`).
 - **Nothing of ours is drawn on top of a picture** (user, `lnp_comet`: "text overlaying images or nearby",
-  "the text overlapping the well plate"). Checked in the rendered pixels rather than by geometry: a label on
-  clear background is background plus its own strokes, so if over half of its box is neither, something is
-  showing through between its letters. It does not matter what — a figure, a plate of wells, a ring, a curve,
-  another label (vlint: `label-on-ink`, measured in the skip-mode check, so it costs a check and not a render).
+  "the text overlapping the well plate"). It does not matter what lies under the label — a figure, a plate of
+  wells, a ring, a curve, another label (vlint: `label-on-ink`).
   How close a label sits to its neighbours is left to the eye: a label is *meant* to be near the thing it
   names, so no rule can tell a knob's label from a collision.
 - **Keep the video's own words clear of the card** (user, `lnp_comet`: "there seems to be text overlaying images
@@ -835,7 +784,7 @@ labelled illustrative/schematic.
   unreadable and reads as part of the paper, and a label pressed against its edge reads as the figure's own
   caption. Leave about a quarter of a unit between the card and any word of ours: a caption goes under the card
   with room to breathe, a name or a count goes out to the side. Remember the card is bigger than the image, by
-  0.08 all round (vlint: `text-on-figure`, `figure_clear`, default 0.18). A word that really does belong on the
+  0.08 all round (vlint: `text-on-figure` checks overlap only, not the gap). A word that really does belong on the
   picture, such as a panel letter being replaced, is marked `vlint_ok(t, "text-on-figure")`.
 - **Any figure in a supplied paper may be shown** (user, `pet_explorer`: "these videos are not shown to the public ...
   if we've gotten access to the paper and given it to you treat that as confirmation that it's allowed for everything
@@ -856,9 +805,8 @@ labelled illustrative/schematic.
   never through tick numbers, an axis title or a slice. `figcrop.py` takes a rough box and grows each edge until
   2 mm of white lies beyond it (6% of the page at most), so give it a box that stops above the caption, and
   when it warns that an edge reached its limit, that edge is in text: move it into the white gap; `--whiten` paints a neighbour's panel
-  letter out rather than cutting through it (vlint: `image-edge-cut`, ink touching an edge of a mostly white image). Where panels abut, or `figcrop` grows through a caption or a neighbour's axis label (`hofmann_emitters`: four of six crops), crop with PIL at the all-white gaps between ink runs of rows and columns. Settle every crop before the plan quotes `fig_box` fractions: a re-crop moves them.
-- Anything holding an image is a `Group`, not a `VGroup`, including inside `fit_frame` (vlint:
-  `vgroup-non-vmobject`).
+  letter out rather than cutting through it (vlint: `image-edge-cut`). Where panels abut, or `figcrop` grows through a caption or a neighbour's axis label (`hofmann_emitters`: four of six crops), crop with PIL at the all-white gaps between ink runs of rows and columns. Settle every crop before the plan quotes `fig_box` fractions: a re-crop moves them.
+- Anything holding an image is a `Group`, not a `VGroup` (vlint: `vgroup-non-vmobject`).
 
 ## Walking through the paper (a trial format, `pet_hetero_nanocomposites`)
 The user asked for a video that goes "through every page of the paper ... so by the end the viewer has seen the paper
@@ -1290,15 +1238,10 @@ Tex text the macros mitex prints as words or crashes on (`\quad`, `\,`, `~`, `\d
 use plain LaTeX or Unicode. Every video renders with GX since the 2026-10-25 design pass (old ones keep
 `TTS=chatterbox`). GX gotchas, each of which cost a render:
 - Typst sets maths a little larger than CE's LaTeX, so a stack that just fits in the CE check can be
-  cut off in the render (liquid_tc Solver's last equation). Keep ~0.3 from the edges; vlint `frame-margin`
-  warns in the check, and `gx-frame-edge` refuses the join when ManimGX's own layout pass (the
-  "layout: N problems" list in m_<Scene>.log) finds anything past an edge.
-- `$a$$b$` (two maths runs touching) crashes Typst; `\$` prints "dollar"; a Tex text starting with `+ `, `- ` or
-  `1. ` is Typst list markup ("+ PBC" came out as "1. PBC") (vlint: `gx-tex`, which also follows a script's label
-  helpers such as `lab(t)`). A `\\` line break in Tex works. A text starting with `= ` is a Typst heading:
-  the sign is dropped and nothing fails (g4_tutorial: "= channel" rendered as "channel", seen only on the
-  writer's sheet; write `$=$ channel`. `gx-tex` looks for it now, and its first run over the corpus found
-  one that had shipped: laser_rt's "= clinical linac").
+  cut off in the render (liquid_tc Solver's last equation). Keep ~0.3 from the edges (vlint: `frame-margin`,
+  `gx-frame-edge`).
+- Typst cannot set `$a$$b$`, `\$`, or a Tex text starting with `+ `, `- `, `1. ` or `= `; write `$=$ channel`.
+  A `\\` line break works (vlint: `gx-tex`).
 - A MathTex with several underbraces or repeated substrings can fail with "cannot tell these parts
   apart": build the parts as separate MathTex.
 - A wait that ends between frames is held as a frame sampled just inside the next animation, so the
@@ -1340,37 +1283,28 @@ CE 607 s, GX 12 s). ManimGL was ruled out: different API, no voiceover.
   backslash-free changes such as numbers and positions. For whole scenes, Write the new classes to a
   scratchpad file and splice them in. `sed` is no safer: `s/.../.../` eats the backslash in `\l`, so
   `\lambda'_i` became `\ambda'_i` (`zzb_slab`).
-- Every `Tex`/`MathTex` string with a backslash is raw (`r"et al.\ 2020"`) (vlint: `tex-not-raw`,
-  `control-char`, `syntax-warning`).
+- Every `Tex`/`MathTex` string with a backslash is raw (`r"et al.\ 2020"`) (vlint: `tex-not-raw`, `control-char`, `syntax-warning`).
 - Adjacent raw strings join with no space.
 - Keep a variable for anything you will remove later. An object created inline in `play` can't be
   faded out.
 
 **Naming**
-- Never name a scene class after a manim object (`Flash`, `Circle`, `Dot`, `Line`...). A scene called
-  `Flash` shadowed manim's `Flash` animation, and another scene in the same file crashed with
-  "Scene.__init__() got an unexpected keyword argument 'color'" (laser review video) (vlint: `shadows-manim`).
+- Never name a scene class after a manim object (`Flash`, `Circle`, `Dot`, `Line`...) (vlint: `shadows-manim`).
 
 **Manim 0.19**
 - `LaggedStartMap` crashes; use `LaggedStart(*[...])`.
 - `MathTex("")` fails.
 - `Tex` options are set at creation.
 - `match_y` takes a Mobject; for a point use `.set_y(p[1])`.
-- Never `FadeIn(x)` and `Indicate(x)` (or `Circumscribe`) on the same mobject in one `play`. The pulse
-  overrides the fade, and the object ends up invisible: map boxes, B symbols, an image charge and a label
-  all vanished this way (Feynman Vol. II; the synchrotron magnets in `laser_rt`). Fade in first, then
-  pulse in a separate `play` (vlint: `intro-and-pulse`, and `vanished-after-intro` at render time; the
-  first run found four more in `laser_rt` that had shipped).
-- Never `Indicate` an image. It recolours the whole picture into a flat yellow or white wash for the length of
-  the pulse (recon video, four images). Pulse its frame (`framed(...)[1]`) or `Circumscribe` it
-  (vlint: `indicate-image`).
+- Never `FadeIn(x)` and `Indicate(x)` (or `Circumscribe`) on the same mobject in one `play`: fade in first, then
+  pulse in a separate `play` (vlint: `intro-and-pulse`, `vanished-after-intro`).
+- Never `Indicate` an image: pulse its frame (`framed(...)[1]`) or `Circumscribe` it (vlint: `indicate-image`).
 - Dimming the rest of the screen (a spotlight helper) must only touch `VMobject`s. `scene.mobjects`
   also holds `ValueTracker`s, and fading or restoring them crashes with "Please override in a
   child class" (`laser_rt` retrofit). Skip mobjects that have updaters too.
 - Two labels attached to the same edge of a box (`next_to(box, UP)`) will overlap unless they are
-  aligned to opposite ends (`align_to(box, LEFT)` / `align_to(box, RIGHT)`). Check a late frame of the scene
-  (vlint: `text-overlap` and `frame-clip` catch label-on-label and cut-off labels; a label over a shape, such
-  as a bar, is still for the eye).
+  aligned to opposite ends (`align_to(box, LEFT)` / `align_to(box, RIGHT)`) (vlint: `text-overlap`,
+  `frame-clip`). A label over a shape, such as a bar, is still for the eye.
 - `set_opacity` on a line sets its *fill* opacity too, and a polyline with a fill is a polygon: dimming an
   unfocused track with `ev.animate.set_opacity(0.3)` turned it into a grey wedge between its corners (geant4
   Toolkit and Close; only under ManimGX, so the CE check saw nothing and only the review sheet did). Dim
@@ -1415,10 +1349,8 @@ CE 607 s, GX 12 s). ManimGL was ruled out: different API, no voiceover.
   `self.vlint_off("rule-id")` existed only under CE, so a scene that switched a layout rule off for a block
   passed every check and then died on the GPU with `AttributeError` (`mc_recon` Scatter). It is in
   `common_gx.Narrated` now. The pattern to watch for is any API that only the checking engine defines.
-- ManimGX animations have no `set_run_time`, `set_rate_func` or `set_name`; CE's do, so such a line passes
-  every check and then kills the GPU render (`mc_recon` Hardware: `'Rotate' object has no attribute
-  'set_run_time'`). Give the animation the value in its constructor (`run_time=`, `rate_func=`), or wrap an
-  `.animate` chain in `AnimationGroup(..., run_time=...)` (vlint: `gx-anim-setter`).
+- ManimGX animations have no `set_run_time`, `set_rate_func` or `set_name`: pass `run_time=`, `rate_func=` to the
+  constructor, or wrap an `.animate` chain in `AnimationGroup(..., run_time=...)` (vlint: `gx-anim-setter`).
 
 **Shell**
 - **Start `run_v.sh` once.** A second launch (a backgrounded command that looked as if it had not started) ran beside the first, and

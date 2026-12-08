@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs vlint's selftest when a commit touches tools/vlint/, so a rule cannot land without its planted bug passing.
+# Runs vlint's selftest when a commit touches tools/vlint/, workflows/ or DESIGN.md, so a rule cannot land without its planted bug passing.
 # Install once per clone: git config core.hooksPath tools/hooks
-git diff --cached --name-only | grep -q '^tools/vlint/' || exit 0
+git diff --cached --name-only | grep -q -E '^(tools/vlint/|workflows/|DESIGN\.md$)' || exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if command -v pixi >/dev/null 2>&1; then run="pixi run -q python"; else run="python"; fi
 $run tools/vlint selftest || { echo "pre-commit: vlint selftest failed, commit refused" >&2; exit 1; }

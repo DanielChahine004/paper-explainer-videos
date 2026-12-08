@@ -198,7 +198,30 @@ def cap():
     return not over
 
 
+def review_groups():
+    """Every DESIGN.md heading is assigned in workflows/video-review.js (SECTIONS): to the reviewer kinds that read
+    it, or to 'none'. A section nobody was told to read is a section nobody reviews."""
+    root = Path(__file__).resolve().parent.parent.parent
+    wf, design = root / "workflows" / "video-review.js", root / "DESIGN.md"
+    if not (wf.is_file() and design.is_file()):
+        print("groups : skipped (no workflows/video-review.js or DESIGN.md here)")
+        return True
+    m = re.search(r"const SECTIONS = \{(.*?)\n\}", wf.read_text(encoding="utf-8"), re.S)
+    keys = re.findall(r"'([^']+)':\s*'[^']+'", m.group(1)) if m else []
+    heads = [ln.lstrip("# ").strip() for ln in design.read_text(encoding="utf-8").splitlines()
+             if ln.startswith("## ") or ln.startswith("# Part ")]
+    unread = [h for h in heads if not any(h.startswith(k) for k in keys)]
+    stale = [k for k in keys if not any(h.startswith(k) for h in heads)]
+    for h in unread:
+        print(f"  DESIGN.md section \"{h}\" is in no review group: add it to SECTIONS in workflows/video-review.js")
+    for k in stale:
+        print(f"  SECTIONS entry \"{k}\" matches no DESIGN.md heading: rename or remove it")
+    ok = bool(keys) and not unread and not stale
+    print(f"groups : {'ok' if ok else 'FAILED'} ({len(heads)} DESIGN.md sections, each assigned to a reviewer kind or to none)")
+    return ok
+
+
 def run():
     load_rules()
-    results = [static(), output(), runtime(), cap()]
+    results = [static(), output(), runtime(), cap(), review_groups()]
     return 0 if all(results) else 1

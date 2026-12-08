@@ -118,6 +118,29 @@ const GROUPS = {
   },
 }
 
+// Every DESIGN.md heading ("## ..." and "# Part ...") by the start of its title, with the reviewer kinds that read it,
+// or 'none' with the reason. `vlint selftest` fails when a heading is missing here, so a new section cannot go unread.
+const SECTIONS = {
+  '0. This file learns': 'none',              // about the file itself
+  'Part I': 'none', 'Part II': 'none',        // part titles; their sections are listed one by one
+  'Start here': 'none',                       // the video's purpose and close: judged from the whole video, no reviewer yet
+  'Order:': 'none',                           // order of the explanation: judged from the whole video, no reviewer yet
+  '1. The voice explains': 'labels, sync',
+  '2. Explain the mechanism': 'physics',
+  '3. Make the physics visible': 'physics',
+  '4. Every mark is true': 'numbers, physics',
+  '5. Clarity before spectacle': 'labels, layout',
+  'Sync': 'sync',
+  'Layout': 'layout',
+  'Style': 'labels',
+  'Sounds beside the voice': 'none',          // needs the audio
+  'Narration': 'none',                        // needs the audio
+  '3D, when it is used': 'layout',
+  'Reusing a figure': 'labels',
+  'Walking through the paper': 'none',        // a trial format
+  'Part III': 'none', 'Part IV': 'none',      // the builder's workflow and pitfalls
+}
+
 const REVIEWERS = [
   {
     key: 'numbers', phase: 'Numbers',

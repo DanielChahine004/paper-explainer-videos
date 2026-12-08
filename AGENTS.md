@@ -35,11 +35,11 @@ own videos; see the README, "Your own videos"). Every tool finds a video by name
    per writer and `python tools/writers.py merge <video>` splices them back.
 5. **Check and render** (in bash: Linux, macOS or Git Bash on Windows; through the `.sh` files, never manim directly):
    - `bash tools/check.sh <video>`: static checks, then every scene in skip mode (~25 s).
-   - `QUALITY=-ql bash tools/run_v.sh <video>` to draft, `QUALITY=-qh` for the final. Never above 1080p.
+   - `QUALITY=-ql bash tools/run_v.sh <video>` to draft, `QUALITY=-qh` for the final.
    - `bash tools/watch.sh <video>`: the finished video sampled where the picture changes.
 6. **Learn:** sharpen or add a rule in `DESIGN.md` (§0) before calling the video done. If a program could have
-   caught the mistake, add a vlint rule with a planted bug (`tools/vlint/README.md`); `python tools/vlint selftest`
-   must pass.
+   caught the mistake, add a vlint rule with a planted bug (`tools/vlint/README.md`); a pre-commit hook runs
+   `vlint selftest` (once per clone: `git config core.hooksPath tools/hooks`).
 
 ## Changing the pipeline
 

@@ -1,6 +1,19 @@
 # sync a video folder ($1) into the render root and run its render.sh with the given QUALITY/JOBS; the videos are
 # copied back.   bash tools/run_v.sh <video>        (Linux, macOS, or Git Bash on Windows)
 V=$1
+source "$(dirname "$0")/platform.sh"
+# One render of a video at a time: a second launch used to sync over the first one's files and both wrote the same
+# scenes. The lock is a folder (mkdir is atomic everywhere; macOS has no flock) holding the launcher's pid; a lock
+# whose process is gone is stale and is taken over.
+mkdir -p "$RENDER_ROOT"; LOCK="$RENDER_ROOT/.render_lock_$(basename "$V")"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  pid=$(cat "$LOCK/pid" 2>/dev/null)
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    echo "render REFUSED: $(basename "$V") is already rendering (pid $pid): wait for that render or stop it" >&2; exit 75
+  fi
+  rm -rf "$LOCK"; mkdir "$LOCK" || exit 75
+fi
+echo $$ > "$LOCK/pid"; trap 'rm -rf "$LOCK"' EXIT
 source "$(dirname "$0")/sync.sh"
 # a review sheet for every scene rendered since its last one (look at them before sending), made while render.sh
 # encodes the small copy

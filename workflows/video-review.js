@@ -95,24 +95,24 @@ const GATE = {
 }
 
 // The DESIGN.md sections each frame reviewer is handed, by kind of check. Sync and numbers have their own reviewers
-// (Part II "Sync" and the number rules of Part I section 4); Part II "Narration" and "Sounds beside the voice" need
+// (Part I section 1b and Part II "Sync"; Part I section 4b); Part II "Narration" and "Sounds beside the voice" need
 // the audio and have no reviewer; Parts III and IV are the builder's workflow and are not reviewed from frames.
 const GROUPS = {
   physics: {
     kind: 'is what is drawn true? Every drawing agrees with the physics and with the source.',
-    sections: 'Part I sections "2. Explain the mechanism, not just the name", "3. Make the physics visible" and, in "4. Every mark is true", the rules about shapes, scales and illustrative marks (not the rules about where numbers come from)',
+    sections: 'Part I sections "2. Explain the mechanism, not just the name", "3. Make the physics visible" and "4. Every mark is true"',
     ask: 'is each object on the right side, in the right direction and order? does a drawing do what its words say? is each shape on a scale true to the value it states? does a line or curve state values the source does not give? is an illustrative drawing marked as one? is a quantity drawn on the axis it belongs to?',
     severity: '"wrong" for a drawing that contradicts the physics or the source, "misleading" for one that suggests something the source does not say, "unclear" for a mechanism the frame does not show.',
   },
   labels: {
     kind: 'can everything written be read, and does it sit where it belongs?',
-    sections: 'Part I section "1. The voice explains; the screen shows" (only the rules about text, labels, numbers and colour keys, not the cue and timing rules), "Readable at 1080p" in section 5, and Part II sections "Style" and "Reusing a figure"',
+    sections: 'Part I section "1. The voice explains; the screen shows", and Part II sections "Style" and "Reusing a figure"',
     ask: 'is text a label or a number, never prose? does each number sit on the thing it measures, with its unit, and say of what and under what condition? is every colour series named? does every quotation carry quotation marks and its speaker? is every label large enough to read at 1080p, a reused figure included? is anything on screen left unexplained?',
     severity: '"misleading" for a label that can be read as something else, "unclear" for text that cannot be read or has no referent, "polish" for small size or placement slips.',
   },
   layout: {
     kind: 'is the frame ordered: aligned, evenly spaced, balanced, nothing overlapping or cut?',
-    sections: 'Part II section "Layout", Part II section "3D, when it is used" where a scene is 3D, and "One look across videos" in Part I section 5',
+    sections: 'Part I section "5. Clarity before spectacle", Part II section "Layout", and Part II section "3D, when it is used" where a scene is 3D',
     ask: 'can the frame be described in one short sentence of regular parts? are things lined up and evenly spaced? is the frame used, with no half left empty for long? does anything overlap, touch a border, or leave the frame? do sibling cards have the same size and structure? does something stay on screen after its point is over?',
     severity: '"unclear" for a frame whose order hides its point, "polish" for the rest. Layout alone is never "wrong".',
   },
@@ -125,11 +125,13 @@ const SECTIONS = {
   'Part I': 'none', 'Part II': 'none',        // part titles; their sections are listed one by one
   'Start here': 'none',                       // the video's purpose and close: judged from the whole video, no reviewer yet
   'Order:': 'none',                           // order of the explanation: judged from the whole video, no reviewer yet
-  '1. The voice explains': 'labels, sync',
+  '1. The voice explains': 'labels',
+  '1b. The picture moves with the words': 'sync',
   '2. Explain the mechanism': 'physics',
   '3. Make the physics visible': 'physics',
-  '4. Every mark is true': 'numbers, physics',
-  '5. Clarity before spectacle': 'labels, layout',
+  '4. Every mark is true': 'physics',
+  '4b. Every number has a source': 'numbers',
+  '5. Clarity before spectacle': 'layout',
   'Sync': 'sync',
   'Layout': 'layout',
   'Style': 'labels',

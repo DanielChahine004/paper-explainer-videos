@@ -251,6 +251,13 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   When two or more colours mean different things (two scanners, two methods, measured and simulated), each gets its
   name on screen as it appears: a label beside the curve, or a key entry (a short swatch of the line and its name).
   Colour named only by the voice is lost as soon as the voice moves on.
+- **One idea at a time.** One development per scene, with the diagram left and labels right. Build
+  the whole panel, fit it to the frame, then reveal it piece by piece so nothing jumps. While planning the scene,
+  list the two or three questions a sceptical viewer would ask of it (how much, compared with what, measured or
+  simulated) and draw each answer where the eye already is.
+
+## 1b. The picture moves with the words
+
 - **Animate the event, not a pulse on its picture** (user, `pet_explorer` Acceptance: "show the two photons
   emanating"; "the shake doesn't show most leaving through the open ends"). When the voice says something happens
   (photons fly apart, most escape, a bolus moves), show it happening: dots travelling along their paths, the escaping
@@ -301,10 +308,6 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   While a part of the picture is being discussed, dim everything else to about 30% opacity, then
   restore it. Target at least one cue per sentence. A voiceover block with fewer bookmarks than
   sentences is a sign the eye is being left alone (vlint: `cue-gap`, `bookmark-unused`).
-- **One idea at a time.** One development per scene, with the diagram left and labels right. Build
-  the whole panel, fit it to the frame, then reveal it piece by piece so nothing jumps. While planning the scene,
-  list the two or three questions a sceptical viewer would ask of it (how much, compared with what, measured or
-  simulated) and draw each answer where the eye already is.
 
 ## 2. Explain the mechanism, not just the name
 
@@ -426,35 +429,6 @@ A number is a summary of something physical, so show that thing.
 
 Everything on screen is either from the source, computed from the source's own model, or
 labelled illustrative/schematic.
-- **Numbers come from the extracted text or tables, never from memory or a summary.** Grep the
-  source for every number in the script before the draft (`shell_pet`: 3.66 from memory was 3.59).
-  Work counts out from the source. Show the source's precision, formatted per metric, not per
-  magnitude (`liquid_tc`: 1.512 became 1.51) (vlint: `number-unsourced`). A table the PDF holds as an
-  image is not in the text, so its numbers are flagged (`pet_hetero_nn`, Tables II and IV): read them off
-  the page render and say so on the line. A number the video computed keeps its line with
-  `# vlint: ignore[number-unsourced] computed: ...`, which is also the list of what the screen must label as ours.
-  **The rule being silent is not the numbers being right** (geant4, its first real build: it raised nothing,
-  and planted errors showed why). The rule catches a number from nowhere, not a number in the wrong place.
-  **So every fact is cited where it is planned.** Under each narration block of `plan.md`, one line per
-  source: `cite: p8 "1.38 ± 0.06 for HMC-208"` (a quote, matched on that page of the PDF by paperstore's rules:
-  case, spacing, ligatures, dashes and line-end hyphens ignored; on a two-column page the extracted text interleaves the columns line by line, so a quote must sit inside one printed line, and
-  `plenoptic_scint`'s first 33 failures were quotes that crossed a line or came from the wrong page), `cite: computed 37% = 1/2.73` (the working), or
-  `cite: figure p16 Fig. 7 bar heights` (read off a picture). A topic video's other sources are cited by file name, `cite: kraan2015 p4 "..."` for `src/kraan2015.pdf`. `p<n>` is the PDF's page from 1, never the printed number (`sbs_theory`, a thesis chapter printed from page 27,
-  failed thirty quotes; `c12_pet_dose` read the printed footers off `paper.txt` and was one page off in 40 cites: split `paper.txt` on form feeds and let a script write each `p<n>` from where the quote is found), and a quote is plain words, not a line with Greek letters the extraction garbles. Cites sit under the block whose words they back, never gathered at the scene's end, where `plan --check` fails every number said in the blocks above them. Cites above the first scene hold everywhere: the
-  names said throughout ("208 keV photopeak"). `plan --check` fails a quote that is not on its page and every
-  number a block says that none of its own cites states, so 1.46 said of the 208 keV window fails even though
-  the paper prints 1.46 elsewhere. Quote the sentence that makes the claim, not just the number: writing the
-  cites is the re-read that catches a sentence gone loose (`lu177_dual`: "one minute for the analytical ones"
-  was the joint one's 1.0; the single windows take 0.5, so it became "at most one"). A quantity the paper names
-  and defines keeps its name, its symbol and its definition: plain words may gloss it once, never stand in for
-  it (`leaky_waveguide` said "crest speed" for the phase velocity and defined n as shear speed over crest speed,
-  losing the paper's reference speed, n = c_ref / v_ph, while its own cite quoted c_ref).
-- **Where the paper contradicts itself, pick one source and say so on screen.** `semimono_preclinical`'s abstract gives
-  recovery coefficients 0.20 to 0.85 and Table II prints 0.22 to 0.89; the plot used the abstract's and carries a note.
-- **Narrate a computed number only after computing it.** If a scene's own model produces a value
-  (an error, a fraction), run the model before writing the sentence, and before a plan note promises it
-  (`prototwin_pet` Gamma: planned 0.67 and 1.5, computed 0.62 and 1.2). The calibration video's k-NN
-  demo was scripted as "about a millimetre", but the computed error was 0.4 mm.
 - **Animate through reported values only.** Use `np.interp` between them, with no invented curve
   shapes. Keep scales fixed during a move.
 - **When your own model contradicts your script, the script changes.** Run your model while planning, not after the writers, and draw its special cases exactly (`celeritas_optical`: at n = 1.82 against 1.5 no direction is trapped at all six faces, so "only reflects" was cut; the trapped photon above 3.1 eV runs along the body diagonal, and a tilted stand-in escapes). In the i3M Light scene, the
@@ -504,6 +478,38 @@ labelled illustrative/schematic.
   the 2–4 numbers that matter from busy figures and tables. Decide this per figure, in the plan.
   Use about 2–4 reused figures per video, each highlighted and given time to read.
 
+## 4b. Every number has a source
+
+- **Numbers come from the extracted text or tables, never from memory or a summary.** Grep the
+  source for every number in the script before the draft (`shell_pet`: 3.66 from memory was 3.59).
+  Work counts out from the source. Show the source's precision, formatted per metric, not per
+  magnitude (`liquid_tc`: 1.512 became 1.51) (vlint: `number-unsourced`). A table the PDF holds as an
+  image is not in the text, so its numbers are flagged (`pet_hetero_nn`, Tables II and IV): read them off
+  the page render and say so on the line. A number the video computed keeps its line with
+  `# vlint: ignore[number-unsourced] computed: ...`, which is also the list of what the screen must label as ours.
+  **The rule being silent is not the numbers being right** (geant4, its first real build: it raised nothing,
+  and planted errors showed why). The rule catches a number from nowhere, not a number in the wrong place.
+  **So every fact is cited where it is planned.** Under each narration block of `plan.md`, one line per
+  source: `cite: p8 "1.38 ± 0.06 for HMC-208"` (a quote, matched on that page of the PDF by paperstore's rules:
+  case, spacing, ligatures, dashes and line-end hyphens ignored; on a two-column page the extracted text interleaves the columns line by line, so a quote must sit inside one printed line, and
+  `plenoptic_scint`'s first 33 failures were quotes that crossed a line or came from the wrong page), `cite: computed 37% = 1/2.73` (the working), or
+  `cite: figure p16 Fig. 7 bar heights` (read off a picture). A topic video's other sources are cited by file name, `cite: kraan2015 p4 "..."` for `src/kraan2015.pdf`. `p<n>` is the PDF's page from 1, never the printed number (`sbs_theory`, a thesis chapter printed from page 27,
+  failed thirty quotes; `c12_pet_dose` read the printed footers off `paper.txt` and was one page off in 40 cites: split `paper.txt` on form feeds and let a script write each `p<n>` from where the quote is found), and a quote is plain words, not a line with Greek letters the extraction garbles. Cites sit under the block whose words they back, never gathered at the scene's end, where `plan --check` fails every number said in the blocks above them. Cites above the first scene hold everywhere: the
+  names said throughout ("208 keV photopeak"). `plan --check` fails a quote that is not on its page and every
+  number a block says that none of its own cites states, so 1.46 said of the 208 keV window fails even though
+  the paper prints 1.46 elsewhere. Quote the sentence that makes the claim, not just the number: writing the
+  cites is the re-read that catches a sentence gone loose (`lu177_dual`: "one minute for the analytical ones"
+  was the joint one's 1.0; the single windows take 0.5, so it became "at most one"). A quantity the paper names
+  and defines keeps its name, its symbol and its definition: plain words may gloss it once, never stand in for
+  it (`leaky_waveguide` said "crest speed" for the phase velocity and defined n as shear speed over crest speed,
+  losing the paper's reference speed, n = c_ref / v_ph, while its own cite quoted c_ref).
+- **Where the paper contradicts itself, pick one source and say so on screen.** `semimono_preclinical`'s abstract gives
+  recovery coefficients 0.20 to 0.85 and Table II prints 0.22 to 0.89; the plot used the abstract's and carries a note.
+- **Narrate a computed number only after computing it.** If a scene's own model produces a value
+  (an error, a fraction), run the model before writing the sentence, and before a plan note promises it
+  (`prototwin_pet` Gamma: planned 0.67 and 1.5, computed 0.62 and 1.2). The calibration video's k-NN
+  demo was scripted as "about a millimetre", but the computed error was 0.4 mm.
+
 ## 5. Clarity before spectacle
 
 - **Reach for 3D.** When something has a shape, show it in 3D: detectors, geometry, surfaces,
@@ -519,8 +525,6 @@ labelled illustrative/schematic.
   along the beam into the phantom, down through the crystal), aimed at the depth the narration relies on, then
   hold still for anything measured (§III-3D). Move to a chosen end view with `move_camera`, never an ambient
   rotation left running: `rib_pet_dose` Ring drifted to an end-on view where the block lost its length. A 3D scene with no move needs a reason in the plan.
-- **Readable at 1080p.** Keep everything 0.3 units inside the frame, with text at least 24 pt and
-  labels in empty space. Nothing overlaps; check every frame of the contact sheet.
 - **One look across videos.** Dark background, one accent colour per concept used consistently,
   and a shared palette and helpers in `common.py`, with the drawing primitives in `kit.py` (`KIT.md`).
 
@@ -629,6 +633,8 @@ labelled illustrative/schematic.
   points (`femur()` in `bone_putty/bp_vo.py`: four condyles and a shaft, softly unioned, marched around),
   which also lets the joins be rounded instead of crossed. Abstract things — a token, a well, a dataset —
   stay abstract; this is for objects the viewer already knows the look of.
+- **Readable at 1080p.** Keep everything 0.3 units inside the frame, with text at least 24 pt and
+  labels in empty space. Nothing overlaps; check every frame of the contact sheet.
 
 ## Sounds beside the voice (user, guitar_theory)
 - Synthesise them in the script (numpy into a cached wav, `self.add_sound`), and play them between narration blocks.

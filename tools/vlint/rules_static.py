@@ -266,7 +266,7 @@ def bookmark_order(s):
 
 
 @rule("bookmark-unused", "static", "warn", "A bookmark in the narration has no cue, so nothing happens on that word.",
-      "Part I §1, steer the eye", "add self.at('x', ...) or delete the bookmark")
+      "Part I §1b, steer the eye", "add self.at('x', ...) or delete the bookmark")
 def bookmark_unused(s):
     for vo in s.voiceovers:
         if vo.text is None or vo.dynamic:
@@ -761,7 +761,7 @@ def _anim_calls(node):
       "box beside it. A pulse says 'this', never 'this happens' (user, lnp_comet Intro: 'instead of an arrow the "
       "lipid nanoparticle should've gone into the cell, dissolved or whatever it does, and the mRNA released as "
       "the narration says'). Only cue a thing when the narration gives the cue a purpose.",
-      "Part I §1, animate the event, not a pulse on its picture",
+      "Part I §1b, animate the event, not a pulse on its picture",
       "animate what the clause describes, on the object the viewer is already holding: move it there, open it, "
       "let a part of it come away, change what it is made of. Keep Indicate for naming a thing again")
 def pulse_for_event(s):
@@ -830,7 +830,7 @@ def scene_protagonist(s):
 
 @rule("equation-talked-over", "static", "warn", "A multi-part equation is written whole inside a voiceover and none "
       "of its parts is cued in that block, so the voice reads its terms while the eye hunts for them.",
-      "Part I §1, appear as it is named (equations)", "write it part by part on the words that name them, or keep "
+      "Part I §1b, appear as it is named (equations)", "write it part by part on the words that name them, or keep "
       "the term marker on each term as it is read: point(self, eq[k])")
 def equation_talked_over(s):
     for cls in s.scenes:
@@ -1034,7 +1034,7 @@ PART_WORDS = ["kind", "type", "part", "piece", "component", "layer", "half", "co
       "kind of lipid -- so the viewer is told 'this' at the moment they needed 'this bit of it' (user, mc_recon: "
       "'if mentioning a property of a thing try to only cue that property (or something indicative of that "
       "property) rather than the whole thing in question').",
-      "Part I §1, steer the eye (a size)",
+      "Part I §1b, steer the eye (a size)",
       "pulse the part (`sh[3]`, the edge, the one bar), or draw the property itself: a width arrow across it, a "
       "dimension line, a profile beside it. A pulse on the whole object is for naming the whole object")
 def property_scope(s):

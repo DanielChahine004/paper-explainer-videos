@@ -199,7 +199,7 @@ def _said_at(s, vo, n):
 
 @rule("number-unsourced", "static", "warn", "A number in the narration or in an on-screen text is not in the source's "
       "extracted text (src/*.txt), so it came from memory, a summary or a calculation nobody marked (shell_pet: 3.66 "
-      "from memory was 3.59; liquid_tc: 1.512 became 1.51).", "Part I §4, numbers",
+      "from memory was 3.59; liquid_tc: 1.512 became 1.51).", "Part I §4b, numbers",
       "take the number from the source, at the source's precision. One the video computed or drew for illustration "
       "keeps its line and says so: `# vlint: ignore[number-unsourced] computed: ...`")
 def number_unsourced(s):

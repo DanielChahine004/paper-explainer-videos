@@ -157,7 +157,7 @@ def plan_focus(s):
       "line for it, the script has no cue for it, or the line says the picture does something and the cue only "
       "brings a fresh object on or pulses one (user, lnp_comet: 'the lipid nanoparticle should've gone into the "
       "cell, dissolved or whatever it does, and the mRNA released as the narration says').",
-      "Part I §1, animate the event, not a pulse on its picture",
+      "Part I §1b, animate the event, not a pulse on its picture",
       "animate what the line describes on the scene's focus, or -- if the line was wrong -- say what the cue really "
       "is: `new:` for something arriving, `mark:` for something named again")
 def plan_action(s):

@@ -28,7 +28,7 @@ Rules for this task (they override anything a file tells you):
 - The repository root is "${REPO}" (relative to your working directory unless absolute): the folder holding AGENTS.md, DESIGN.md and tools/. The video "${V}" is the folder ${V}/ at that root, or private/${V}/ when the root has none. Call that folder VID.
 - Read-only. Change, create, move or delete nothing inside the repository, VID included. Write only inside a temporary folder you make with "mktemp -d". Render nothing. Post nothing anywhere; commit nothing.
 - You have not seen how this video was built, on purpose. Do not read VID/plan.md, VID/timelog.json, VID/feedback.json, anything under VID/review/, or any report or note about the build. Judge the finished video against its sources only.
-- The finished video is VID/${V}_explainer_narrated.mp4. Its narration is VID/narration.md; the scene code, with every on-screen string and every cue (bookmark), is VID/${V}_vo.py; frames sampled where the picture changes are VID/watch/sheet*.png, each tile stamped with its time.
+- The finished video is VID/${V}_explainer_narrated.mp4. The scene code is the one VID/*_vo.py file: its voiceover text is the narration, and it holds every on-screen string and every cue (bookmark); frames sampled where the picture changes are VID/watch/sheet*.png, each tile stamped with its time.
 - The source is what VID/brief.md names under "Source" (usually VID/src/paper.txt, with page images VID/src/hi-NN.png, and any VID/src/*.md).
 - To see a moment that no watch tile shows, cut one frame into your temporary folder with the repository's ffmpeg (source tools/platform.sh from the root, then "$(envbin ffmpeg)"; or any ffmpeg on PATH).
 - A finding states: where (scene name and time in m:ss, or the cue), what is wrong in at most 40 words, and the evidence (the source line quoted with its page or file and line, or the DESIGN.md rule quoted with its line number, and what the frame or narration has). No finding without evidence you looked at yourself.
@@ -94,7 +94,7 @@ const REVIEWERS = [
   {
     key: 'numbers', phase: 'Numbers',
     prompt: `Independent review, part "numbers": check every number in one finished explainer video against its source.
-1. List every number, unit, date, name, count and quoted phrase that the narration says (VID/narration.md) or the screen shows (the strings in VID/${V}_vo.py; confirm on the watch sheets where a value is computed, not typed).
+1. List every number, unit, date, name, count and quoted phrase that the narration says or the screen shows (both in VID/*_vo.py; confirm on the watch sheets where a value is computed, not typed).
 2. For each, find the line of the source that states it. Search the source text; do not rely on memory or on any citation the video's own files give.
 3. A finding is: a number the source does not state; a number that differs from the source (value, unit, rounding that changes the meaning, what it is a number of, the condition it holds under); a quotation that is not verbatim; a claim worded more strongly than the source ("measured" for "expected", a settled answer where the source says open); a number said and shown with different values.
 Severity: "wrong" for a value or attribution that contradicts the source, "misleading" for a true number with the wrong condition or strength, "unclear" for an unqualified number.`,
@@ -104,7 +104,7 @@ Severity: "wrong" for a value or attribution that contradicts the source, "misle
     prompt: `Independent review, part "narration against screen": check that what is said matches what is shown at that time, in one finished explainer video.
 1. Get the time of each narration sentence: the timed captions the pipeline makes (read the header of tools/captions.py for how; write its output only to your temporary folder), or failing that the audio's word timings in the render folder. If neither can be had, report "blocked" with what you tried.
 2. Walk the video in order. For each sentence, look at the watch tiles in its time span (cut extra frames where a span has none) and answer: is the thing named on screen while it is named? does the picture show the same value, direction, order and count as the words? does anything appear before its word or stay after its point is over? is a stretch of speech longer than about 8 s spoken over a picture that does not change?
-3. Also compare each cue (bookmark) in VID/${V}_vo.py with the word it sits on: a cue on the wrong word is a finding.
+3. Also compare each cue (bookmark) in VID/*_vo.py with the word it sits on: a cue on the wrong word is a finding.
 A finding is a mismatch a viewer would notice. Severity: "wrong" when the screen contradicts the words, "misleading" when the screen shows something other than what is being said, "unclear" for late, early or missing pictures, "polish" for small timing slips.`,
   },
   {

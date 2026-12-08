@@ -28,6 +28,11 @@ Each video should leave this file better than it found it, and this is part of f
   it; a vlint rule (`tools/vlint/README.md`) fails the build. Add one with a planted bug in its tests, and mark
   the rule here with its id, as in "(vlint: `intro-and-pulse`)". Judgement stays in this file; anything that
   can be decided from the code or the frames moves into vlint.
+- **Sources named in the rules.** Cleveland and McGill, "Graphical perception", J. Am. Stat. Assoc. 79 (1984)
+  531-554. Tufte, *The Visual Display of Quantitative Information*, 2nd ed. (2001). Shneiderman, "The eyes have
+  it", IEEE Symp. Visual Languages (1996). Mayer, *Multimedia Learning*, 3rd ed. (2021). Rougier, Droettboom and
+  Bourne, "Ten simple rules for better figures", PLOS Comput. Biol. 10 (2014) e1003833. Brown, the C4 model,
+  c4model.com. Okabe and Ito, "Color Universal Design" (2008), jfly.uni-koeln.de/color.
 
 ---
 
@@ -194,12 +199,14 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   | a quantity | a length, area or count on the thing it measures | see its size, and what it is the size of |
   | a comparison | both on one scale, side by side or overlaid, the difference drawn as the gap | see which is bigger and by how much |
   | a dependence (X affects Y) | X moved on screen, Y responding live | feel the direction and steepness |
-  | a process or algorithm | the data passing through it, inputs → box → outputs; one item slowly, then many | follow what each stage takes and gives |
+  | a process or algorithm | the data passing through it, inputs → box → outputs, in three to six stages (group more into named stages); one item slowly, then many | follow what each stage takes and gives |
   | uncertainty or a distribution | a cloud of samples, a spread, the overlap of two clouds | see how likely and how separable |
   | an abstract space (parameters, features, channels) | each case a point, similarity a distance, a family a curve or sheet | reason about it as geometry |
   | a constraint or an optimisation | the allowed region as a shape, the landscape and the path down it | see why the answer lands where it does |
   | an equation | each term tied to the part of the picture it describes (same colour, pointed at as read) | read the maths as the picture |
   | a structure (taxonomy, hierarchy, design space) | a layout whose position means something: axes, nesting, branches | locate each item by its properties |
+  | what rests on what (modules, stages of a calculation) | a graph in layers, one level per layer, arrows pointing one way | trace what each part needs |
+  | many similar cases (patients, energies, designs) | small multiples: one small chart repeated on the same scales | compare the cases by eye |
   | a sequence in time | left to right at real durations, with the moment in question marked | see order and proportion |
   | a physical mechanism | the event itself, animated (a photon converting, light spreading, a charge moving) | replay it in the mind |
   | a claim ("better", "fails", "converges") | the evidence that makes it true: the gap, the overlap, the residual, the curve flattening | check the claim with their own eyes |
@@ -210,6 +217,13 @@ voice has moved on. Neither repeats the other. Every rule below serves one of th
   and keep one colour per concept, so the viewer's picture accumulates and is never replaced by a fresh
   one. Test: mute the sound and freeze any frame. A viewer should be able to say what is being discussed,
   point at it, and guess what would change if the quantity changed.
+- **A thing with parts: the whole first, one level per frame** (Shneiderman 1996). When a scene's subject has parts
+  (a detector, a pipeline, a code base), its first frame shows the whole: how many main parts there are and how big
+  each is. Detail comes after, by zooming into one part or in a later scene, and a frame holds one level of detail:
+  no class names beside the system outline. Software gets one diagram per level (system, programs, components,
+  code; Brown's C4 model). This orders a picture's own build; the video still opens on its concrete case (Order).
+  Test: look at the finished frame cold for five seconds, then say how many main parts it has, which part is
+  biggest or matters most, and the one thing it shows. If one answer is missing, cut, regroup or zoom out.
 - **No words pointing at words** (user, recon video). A flow diagram whose nodes are text boxes
   ("sinogram → OSEM → CNN → image") explains nothing the narration doesn't. Each node is a picture of the
   thing with a one-word label under it: the sinogram as a thumbnail, the reconstruction as a detector ring
@@ -472,11 +486,18 @@ labelled illustrative/schematic.
   precision the paper did not), start a bar at zero or do not use one, and keep the paper's own plot type where
   it chose one for a reason. A plan whose result scenes are all bars has defaulted rather than chosen: give each
   one the reason it beats the alternatives above, or change it.
+- **Position states an amount most exactly, colour least** (Cleveland and McGill 1984). Viewers read amounts most
+  accurately from position on a shared axis, then from length, then angle and slope, then area, and worst from
+  volume and colour strength. Values the viewer must compare sit on one axis; area says only roughly how big;
+  colour strength is never the only carrier of an amount the narration quotes. A plot's shape is a statement too:
+  keep the paper's aspect ratio and axis ranges, because a stretched axis makes a slope look steeper than it is
+  (Rougier et al. 2014).
 - **Real data stays real.** Reuse the paper's own figure for real data (photos, reconstructions,
   measured maps or spectra), for dense plots that would be slow to rebuild faithfully, and for the
   result the paper is known for. Redraw mechanisms and schematics, and pull out
   the 2–4 numbers that matter from busy figures and tables. Decide this per figure, in the plan.
-  Use about 2–4 reused figures per video, each highlighted and given time to read.
+  Use about 2–4 reused figures per video, each highlighted and given time to read. A reused figure has no
+  caption on screen, so the voice or a label says what to look at in it and what it shows (Rougier et al. 2014).
 
 ## 4b. Every number has a source
 
@@ -597,6 +618,9 @@ labelled illustrative/schematic.
   joining a row is exactly horizontal, one joining a column exactly vertical; a deliberate branch is
   clearly diagonal (> ~12 degrees). Titles sit at `to_edge(UP, buff=0.85)`, clear of the nav chips
   (vlint: `arrow-skew`, `title-margin`).
+- **Nearness states membership.** Parts that belong together sit closer to each other than to anything else, so the
+  gap between two groups is visibly wider than the gaps inside them. A line or arrow passes around a box it does
+  not connect to, never across it.
 - **Air under the title**: keep ~0.2 between the title's baseline and any shape, image or diagram (vlint: `title-gap`).
 - **Label curves beside them, never on them** (user, recon video). A curve label goes next to one data point on
   the open side (left of a rising stretch, below-right of the last points), not centred on the peak
@@ -626,6 +650,15 @@ labelled illustrative/schematic.
 - Background `#0f1117`, with diagram colours defined at the top of each script.
 - Key numbers go in `\textbf{}` (or `\mathbf{}` in maths), in the concept's accent colour.
 - Schematic drawings say so.
+- **Colour states a kind or marks one highlight** (Tufte 2001; Mayer 2021). Two or three hues per frame; past
+  seven categories, group them. Of the concept colours on screen, only the one under discussion is at full
+  strength (§1b's dimming), so one thing says "look here". Steps in a sequence do not cycle through a rainbow:
+  order is shown by position.
+- **Colours survive colour-blindness** (Okabe and Ito 2008). Two things the viewer must tell apart never differ by
+  red against green alone: they also differ in lightness, dash, shape or label. A new set of category colours
+  comes from the Okabe-Ito palette, and a continuous map is viridis, not a rainbow.
+- **No library default is a decision** (Rougier et al. 2014). Axis ranges, tick values, stroke widths, font sizes
+  and colours of every plot are set on purpose for this frame.
 - **A recognisable object is drawn as one silhouette, not as primitives stuck together** (user,
   `bone_putty`: "making the shapes raw like with circles for the bone looks a bit unpolished"). A bar with
   a circle at each end reads as a bar with circles on it; the same bone drawn as a single outline reads as

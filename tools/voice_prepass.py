@@ -30,6 +30,8 @@ import voices  # noqa: E402
 from voices import make_service  # noqa: E402
 
 from heard import changed  # noqa: E402
+import word_align  # noqa: E402
+from manim_voiceover.tracker import AUDIO_OFFSET_RESOLUTION  # noqa: E402
 
 # A line with a word its own transcript does not have is reported, with the word. Chatterbox checks each take
 # and retries; Kokoro never did, so a garbled or misread line reached the video unless someone listened.
@@ -200,6 +202,15 @@ def work(items, wid):
         if e and ear.said is not None:
             (cache / e["original_audio"]).with_suffix(".heard.json").write_text(
                 json.dumps({"score": round(voices._match(spoken, ear.said), 3), "text": spoken, "heard": ear.said}))
+        if e:   # sharper word starts than Whisper's (tools/word_align.py); Whisper ran first, for the transcript
+            words = word_align.retime(cache / e["original_audio"], spoken, AUDIO_OFFSET_RESOLUTION)
+            cj = cache / DEFAULT_VOICEOVER_CACHE_JSON_FILENAME
+            if words and cj.exists():
+                entries = json.loads(cj.read_text() or "[]")
+                for x in entries:
+                    if x.get("original_audio") == e["original_audio"]:
+                        x["word_boundaries"] = words
+                cj.write_text(json.dumps(entries, indent=2))
         print(f"  w{wid} [{k}/{len(items)}] {sc} {time.time() - t1:5.1f} s  {spoken[:60]}", flush=True)
         if k == len(items) or items[k][0] != sc:
             (cache / READY).touch()

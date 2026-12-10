@@ -3,6 +3,7 @@
 #   bash tools/check.sh <video> [Scene ...]    all of render.sh's scenes when none are named
 #   bash tools/check.sh all                    every video folder (old ones show their design debt)
 # Findings print as one sorted list; exit 1 if any error. Linux, macOS, or Git Bash on Windows.
+# Scenes at once: JOBS, else as many as fit in the memory this process may take (scene_jobs in platform.sh).
 # `all` checks VIDEOS (default 4) videos side by side, the cores split between them: one at a time, each video
 # waited on its slowest scene while most cores sat idle. Each video's report prints whole, in folder order.
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -13,7 +14,7 @@ if [ "${1:-}" = all ]; then
   (V=$(echo "$vids" | head -1); source "$here/sync.sh") >/dev/null   # the shared code, once: side-by-side copies would race
   out=$(mktemp -d)
   n=${VIDEOS:-4}
-  echo "$vids" | SHARED_SYNCED=1 JOBS=${JOBS:-$(( ($(ncpu) + n - 1) / n ))} xargs -P "$n" -n 1 sh -c \
+  echo "$vids" | SHARED_SYNCED=1 JOBS=${JOBS:-$(( ($(scene_jobs) + n - 1) / n ))} xargs -P "$n" -n 1 sh -c \
     'bash "'"$here"'/check.sh" "$1" > "'"$out"'/$1.out" 2>&1; echo $? > "'"$out"'/$1.rc"' _
   rc=0
   for v in $vids; do
@@ -43,11 +44,11 @@ if [ -f plan.md ]; then
   if [ "${np:-0}" != 0 ]; then echo "$pc" | grep -v "problem(s)" | sed 's/^/  plan: /'; n_static=$((n_static + np)); fi
 fi
 # one voice model for all scenes, not one per scene; a voice that cannot run is an error, not a silent pass (macOS CI)
-pixi run python ../tools/voice_prepass.py "$SCRIPT" $scenes || { echo "  voice pre-pass failed (exit $?)"; n_static=$((n_static + 1)); }
+VOICE_WORKERS=${VOICE_WORKERS:-$(voice_workers)} pixi run python ../tools/voice_prepass.py "$SCRIPT" $scenes || { echo "  voice pre-pass failed (exit $?)"; n_static=$((n_static + 1)); }
 rm -rf chk && mkdir -p chk
 echo "== $V: scenes (skip mode):" $scenes
 start=$(date +%s)
-echo $scenes | tr ' ' '\n' | xargs -P "${JOBS:-${JOB_THREADS:-$(ncpu)}}" -n 1 sh -c \
+echo $scenes | tr ' ' '\n' | xargs -P "${JOBS:-$(scene_jobs "${JOB_THREADS:-$(ncpu)}")}" -n 1 sh -c \
   'ENGINE=ce VLINT_OUT=chk pixi run manim -ql -s --disable_caching --progress_bar none --media_dir "m_$1" "'"$SCRIPT"'" "$1" \
      > "chk/$1.log" 2>&1 || { echo "  CRASHED $1:"; grep -E "Error|error:" "chk/$1.log" | tail -3 | sed "s/^/    /"; }' _
 # findings this video is already recorded as making are held back and counted (vlint/baseline.py); errors

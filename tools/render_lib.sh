@@ -65,7 +65,7 @@ order="${order:-$SCENES}"
 # Clear last run's markers here, not only in the pre-pass: it clears them after its imports, by which time a scene whose
 # narration changed could already have started on its stale marker and failed on the missing line (pet_explorer).
 for s in $SCENES; do rm -f "m_$s/voiceovers/.ready"; done
-pixi run python "$ROOT/tools/voice_prepass.py" "$SCRIPT" $order > voice.log 2>&1 &
+VOICE_WORKERS=${VOICE_WORKERS:-$(voice_workers)} pixi run python "$ROOT/tools/voice_prepass.py" "$SCRIPT" $order > voice.log 2>&1 &
 export VPID=$!
 trap 'kill $VPID 2>/dev/null || true' EXIT
 
@@ -87,7 +87,7 @@ todo="$(for s in $todo; do t=$(grep -o "rendered in [0-9.]*" "m_$s.log" 2>/dev/n
 # --disable_caching skips manim's frame cache only; narration stays cached in m_<Scene>/voiceovers.
 if [ -n "$todo" ]; then
   n_todo=$(echo $todo | wc -w)
-  mem_gb=$(mem_gb)
+  mem_gb=$(( $(mem_room_gb) - 4 )); [ "$mem_gb" -ge 1 ] || mem_gb=1   # under any memory limit; 4 GB left for the voice step running beside the scenes
   jobs=$(( BUDGET - 2 )); [ $(( mem_gb * 10 / 12 )) -lt $jobs ] && jobs=$(( mem_gb * 10 / 12 ))
   [ "$n_todo" -lt "$jobs" ] && jobs=$n_todo; [ "$jobs" -lt 1 ] && jobs=1
   [ "$ENGINE" = gx ] && [ $jobs -gt 8 ] && jobs=8

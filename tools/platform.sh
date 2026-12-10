@@ -36,6 +36,30 @@ mem_gb() {
   if [ -r /proc/meminfo ]; then awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo
   else echo $(( $(sysctl -n hw.memsize 2>/dev/null || echo 8589934592) * 6 / 10 / 1073741824 )); fi
 }
+# memory this process may still take, in GB: what the machine has free, or less where a memory limit applies to
+# the process group (Linux cgroup v2, e.g. a job manager's cap): the tightest limit minus what is in use under it
+mem_room_gb() {
+  local room d max cur
+  room=$(mem_gb)
+  d="/sys/fs/cgroup$(awk -F: '$1 == 0 {print $3}' /proc/self/cgroup 2>/dev/null)"
+  while [ -n "$d" ] && [ "$d" != /sys/fs ] && [ -r "$d/memory.max" ]; do
+    max=$(cat "$d/memory.max"); cur=$(cat "$d/memory.current" 2>/dev/null || echo 0)
+    case "$max" in ''|max) ;; *) max=$(( (max - cur) / 1073741824 )); [ "$max" -lt "$room" ] && room=$max ;; esac
+    d=$(dirname "$d")
+  done
+  echo "$room"
+}
+# how many skip-mode scenes fit side by side: a scene process holds about 1.4 GB (measured 1.35 GB on a
+# page-walk video), and 22 at once on a 12 GB limit had the kernel kill the check. Never more than $1.
+scene_jobs() {
+  local want=${1:-$(ncpu)} fit=$(( ($(mem_room_gb) * 10 - 10) / 14 ))
+  [ "$fit" -lt 1 ] && fit=1
+  [ "$fit" -lt "$want" ] && echo "$fit" || echo "$want"
+}
+# voice model copies run side by side by tools/voice_prepass.py: a copy with its checks holds about 4.5 GB
+# (Kokoro 2.0 GB, Whisper and the word aligner the rest), so two only where 10 GB are free; two under a 5 GB
+# limit had the kernel kill the check
+voice_workers() { [ "$(mem_room_gb)" -ge 10 ] && echo 2 || echo 1; }
 # a path as a native program takes it: C:/... for a Windows program, from Git Bash or from WSL; itself elsewhere.
 # ffmpeg reads list.txt itself, so a path written into a file needs this even where the shell would convert it.
 natpath() {

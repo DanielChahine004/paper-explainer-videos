@@ -8,7 +8,7 @@ from manim import *
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from vlint.runtime import Checked, vlint_ok  # noqa: E402
 
-EXPECT = {"frame-clip": 1, "text-overlap": 1, "vanished-after-intro": 1, "bookmark-unfired": 2, "indicate-image": 1, "text-chain": 1, "arrow-over-label": 1, "layout-crowded": 1, "layout-balance": 1, "arrow-skew": 1, "title-margin": 1, "redraw-jitter": 1, "title-gap": 1, "faint-mark": 2, "frame-margin": 1, "icon-idle": 1, "intro-of-visible": 1, "number-undrawn": 1, "image-edge-cut": 1, "front-box-cut": 1, "number-flash": 1, "text-on-figure": 1, "label-on-ink": 2, "label-overhang": 1, "fig-box-cut": 1, "ink-through-label": 1}
+EXPECT = {"frame-clip": 1, "text-overlap": 1, "vanished-after-intro": 1, "bookmark-unfired": 2, "indicate-image": 1, "text-chain": 1, "arrow-over-label": 1, "layout-crowded": 1, "layout-balance": 1, "arrow-skew": 1, "title-margin": 1, "redraw-jitter": 1, "title-gap": 1, "faint-mark": 2, "frame-margin": 1, "icon-idle": 1, "intro-of-visible": 1, "number-undrawn": 1, "image-edge-cut": 1, "front-box-cut": 1, "number-flash": 1, "text-on-figure": 1, "label-on-ink": 2, "label-overhang": 1, "fig-box-cut": 1, "ink-through-label": 1, "colour-blind-pair": 1, "hue-count": 1, "text-small": 1, "line-through-box": 1}
 
 
 class Fixture(Checked, Scene):
@@ -29,11 +29,11 @@ class Fixture(Checked, Scene):
         self.add(pic)
         self.play(Indicate(pic), run_time=0.2)                                      # indicate-image
         self.play(Indicate(pic[1]), run_time=0.2)                                   # the frame: fine
-        onfig = Text("on", font_size=20).move_to(pic.get_center())   # short: must not reach pic's own frame   # text-on-figure, label-on-ink
+        onfig = vlint_ok(Text("on", font_size=20), "text-small").move_to(pic.get_center())   # short: must not reach pic's own frame   # text-on-figure, label-on-ink
         self.play(FadeIn(onfig), run_time=0.2)                                      # text-on-figure
         self.remove(onfig)
         def chain(icon):
-            bx = VGroup(*[VGroup(RoundedRectangle(width=1.4, height=0.6), Text(w, font_size=20)) for w in ("in", "net", "out")])
+            bx = VGroup(*[VGroup(RoundedRectangle(width=1.4, height=0.6), vlint_ok(Text(w, font_size=20), "text-small")) for w in ("in", "net", "out")])
             bx.arrange(RIGHT, buff=0.6).move_to(UP * 3.1)
             if icon:
                 bx[1][1].scale(0.6).shift(DOWN * 0.15)
@@ -83,7 +83,7 @@ class Fixture(Checked, Scene):
         pale = Dot(pad.get_center() + LEFT * 0.25, color="#eeeeee")                     # faint-mark (on the pad)
         eye = Dot(pad.get_center() + RIGHT * 0.25, color=BLACK)                         # black on white: fine
         low = MathTex(r"\frac{a}{b}", font_size=48).to_edge(DOWN, buff=0.08).shift(LEFT * 3)    # frame-margin
-        cred = Text("credit line", font_size=16).to_edge(DOWN, buff=0.08)                      # a footnote: fine
+        cred = vlint_ok(Text("credit line", font_size=16), "text-small").to_edge(DOWN, buff=0.08)                      # a footnote: fine
         self.play(FadeIn(faint), FadeIn(dim), FadeIn(pad), FadeIn(pale), FadeIn(eye), FadeIn(low), FadeIn(cred), run_time=0.2)
         self.remove(faint, dim, pad, pale, eye, low, cred)
         cut = np.full((40, 60, 4), 255, dtype=np.uint8)
@@ -170,6 +170,28 @@ class Fixture(Checked, Scene):
             self.play(grow.animate.set_value(39.8), run_time=0.2)                  # a live readout showing 40: fine
             self.vlint.event("vo_close")
         self.remove(readout)
+        tiny = Text("tiny label", font_size=10).move_to(LEFT * 4 + DOWN * 2.5)                 # text-small
+        grown = Text("grown label", font_size=6).scale(3).move_to(LEFT * 4 + DOWN * 3.2)      # 26 pt on screen: fine
+        self.play(FadeIn(tiny), FadeIn(grown), run_time=0.2)
+        self.remove(tiny, grown)
+        red = Dot(LEFT * 1.0 + DOWN * 2.6, radius=0.3, color="#3fb27f")                            # colour-blind-pair (with green)
+        green = Dot(LEFT * 0.3 + DOWN * 2.6, radius=0.3, color="#e07a8a")
+        blue = Dot(RIGHT * 0.4 + DOWN * 2.6, radius=0.3, color="#0072b2")                          # blue and orange stay apart: fine
+        orange = Dot(RIGHT * 1.1 + DOWN * 2.6, radius=0.3, color="#e69f00")
+        self.play(FadeIn(red), FadeIn(green), FadeIn(blue), FadeIn(orange), run_time=0.2)
+        self.remove(red, green, blue, orange)
+        wheel = [vlint_ok(Dot(LEFT * (1.8 - 0.5 * k) + DOWN * 2.6, radius=0.2, color=c), "colour-blind-pair")
+                 for k, c in enumerate(["#ff0000", "#ffbf00", "#80ff00", "#00ff40", "#00ffff", "#0040ff", "#8000ff", "#ff00bf"])]   # hue-count (8 hues)
+        self.play(*[FadeIn(d) for d in wheel], run_time=0.2)
+        self.remove(*wheel)
+        store = Rectangle(width=1.6, height=1.0, color=WHITE).move_to(LEFT * 4.5 + DOWN * 0.2)
+        far = Arrow(LEFT * 6 + DOWN * 0.2, LEFT * 3 + DOWN * 0.2, buff=0, color=BLUE)           # line-through-box
+        meet = Arrow(LEFT * 6 + DOWN * 1.2, store.get_bottom(), buff=0, color=BLUE)              # ends on the box: fine
+        frame_o = Rectangle(width=2.6, height=1.6, color=GREY_B).move_to(RIGHT * 4 + DOWN * 1.0)
+        frame_i = Rectangle(width=1.0, height=0.6, color=WHITE).move_to(frame_o.get_center() + UP * 0.9 + RIGHT * 0.5)
+        within = Arrow(frame_o.get_left() + RIGHT * 0.2, frame_o.get_right() + LEFT * 0.2, buff=0, color=BLUE)  # inside the frame: fine
+        self.play(Create(store), Create(far), Create(meet), Create(frame_o), Create(frame_i), Create(within), run_time=0.2)
+        self.remove(store, far, meet, frame_o, frame_i, within)
         p1 = Square(1.5).move_to(LEFT * 5 + DOWN * 0.5)
         p2 = Square(1.5).next_to(p1, RIGHT, buff=0.1)                               # layout-crowded, layout-balance
         self.play(FadeIn(p1), FadeIn(p2), run_time=0.2)

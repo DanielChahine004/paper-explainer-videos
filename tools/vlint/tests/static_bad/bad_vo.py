@@ -2,6 +2,10 @@
 # other line may produce any warning or error. Each bug is one that reached a real render.
 from common import *  # noqa
 
+LASER_C, ION_C = "#ff4d6d", "#4d9fff"
+BEAM_C = "#4d9fff"  # expect: colour-two-names
+LASER_C = "#ff0000"  # expect: colour-two-names
+
 
 def card(path):                                   # a helper that returns an image, found by inference
     im = ImageMobject(path)
@@ -156,3 +160,7 @@ class Orphan(Narrated):
 
 def _gx_setter_bug(m):
     return FadeIn(m).set_run_time(0.5)              # expect: gx-anim-setter
+
+
+def _flow_bug(self):
+    return flow(["a", "b", "c", "d", "e", "f", "g"])  # expect: flow-stages

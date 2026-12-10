@@ -2,7 +2,7 @@
 import ast
 import re
 
-from .core import rule
+from .core import opt, rule
 from .plan import CITE, COMMENT, SECTION, PROSE, load
 from .script import call_name
 
@@ -65,3 +65,54 @@ def plan_placeholder(s):
         ln = re.sub(r"`[^`]*`", "", ln)
         if "??" in ln or "..." in ln:
             yield ("plan.md", i), "a '??' or '...' in a plan note"
+
+
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _hex_bindings(tree):
+    """(name, '#rrggbb', node) for every module-level `NAME = "#hex"`, including tuple targets."""
+    for st in tree.body:
+        if not isinstance(st, ast.Assign):
+            continue
+        for tgt in st.targets:
+            pairs = []
+            if isinstance(tgt, ast.Name):
+                pairs = [(tgt, st.value)]
+            elif isinstance(tgt, (ast.Tuple, ast.List)) and isinstance(st.value, (ast.Tuple, ast.List)) \
+                    and len(tgt.elts) == len(st.value.elts):
+                pairs = list(zip(tgt.elts, st.value.elts))
+            for t, v in pairs:
+                if isinstance(t, ast.Name) and isinstance(v, ast.Constant) and isinstance(v.value, str) \
+                        and _HEX.match(v.value):
+                    yield t.id, v.value.lower(), t
+
+
+@rule("colour-two-names", "static", "warn", "One colour name is bound to two hex values, or two names to one hex "
+      "value, at the top of a script: the viewer's one colour per concept breaks, or one concept has two names.",
+      "Part IV, Colour: one colour per concept", "bind each concept to one name and each name to one hex value")
+def colour_two_names(s):
+    by_name, by_hex = {}, {}
+    for name, hx, node in _hex_bindings(s.tree):
+        if name in by_name and by_name[name] != hx:
+            yield node, f"{name} is {by_name[name]} and now {hx}"
+        by_name.setdefault(name, hx)
+        if hx in by_hex and by_hex[hx] != name:
+            yield node, f"{name} and {by_hex[hx]} are both {hx}"
+        by_hex.setdefault(hx, name)
+
+
+@rule("flow-stages", "static", "warn", "A flow helper is called with more than six stages: a process past six boxes "
+      "is not followed, it is read.", "Part I, process shapes (three to six stages)",
+      "group the stages into at most six named stages, with the detail one level down")
+def flow_stages(s):
+    helpers = set(opt(s, "flow_helpers", ["flow", "flow_row", "pipeline"]))
+    most = int(opt(s, "max_stages", 6))
+    for n in ast.walk(s.tree):
+        if call_name(n) not in helpers or not n.args:
+            continue
+        a = n.args[0]
+        k = len(a.elts) if isinstance(a, (ast.List, ast.Tuple)) and not any(isinstance(e, ast.Starred) for e in a.elts) \
+            else len(n.args) if len(n.args) > 1 and all(isinstance(x, ast.Constant) for x in n.args) else 0
+        if k > most:
+            yield n, f"{call_name(n)} with {k} stages (limit {most})"

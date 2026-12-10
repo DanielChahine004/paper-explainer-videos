@@ -1185,3 +1185,183 @@ def label_overhang(mon, ev, p):
                                    f"(text {x1 - x0:.2f} wide, {type(m).__name__} {bx1 - bx0:.2f}), so its "
                                    f"edges run through the text")
             break
+
+
+# ---- colour rules (visual-rules checklist, 8 Dec 2026) ------------------------------------------------------------
+_BG = (0x0F / 255, 0x11 / 255, 0x17 / 255)          # common.py's background #0f1117
+
+
+def _drawn_colours(mon, rule_id):
+    """{hex: (r, g, b)} of what is on screen, each blended over the background by its opacity: fills and strokes of
+    every visible VMobject (a text's glyphs included). Dim fills enter as the dark colour the viewer sees."""
+    out = {}
+    for m, ok in walk(mon.scene.mobjects):
+        if rule_id in ok or "*" in ok or not isinstance(m, M.VMobject) or not m.has_points():
+            continue
+        cands = []
+        try:
+            if m.get_fill_opacity() >= 0.15:
+                cands.append((m.get_fill_color(), m.get_fill_opacity()))
+            if m.get_stroke_width() > 0 and m.get_stroke_opacity() >= 0.15:
+                cands.append((m.get_stroke_color(), m.get_stroke_opacity()))
+        except Exception:
+            continue
+        for c, a in cands:
+            try:
+                r, g, b = M.ManimColor(c).to_rgb()
+            except (ValueError, TypeError):
+                continue
+            rgb = tuple(float(a) * v + (1 - float(a)) * bg for v, bg in zip((r, g, b), _BG))
+            out["#%02x%02x%02x" % tuple(round(255 * v) for v in rgb)] = rgb
+    return out
+
+
+def _lin(v):
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def _lab(rgb):
+    r, g, b = (_lin(v) for v in rgb)
+    x, y, z = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b, \
+              (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > 216 / 24389 else (24389 / 27 * t + 16) / 116
+    fx, fy, fz = f(x), f(y), f(z)
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
+def _de(a, b):
+    return sum((p - q) ** 2 for p, q in zip(a, b)) ** 0.5
+
+
+# Machado, Oliveira and Fernandes 2009, severity 1.0, applied to linear RGB
+_CVD = {"deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+        "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))}
+
+
+def _simulate(rgb, kind):
+    lin = [_lin(v) for v in rgb]
+    out = [max(0.0, min(1.0, sum(w * v for w, v in zip(row, lin)))) for row in _CVD[kind]]
+    return tuple(12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in out)
+
+
+def _chroma(rgb):
+    _, a, b = _lab(rgb)
+    return (a * a + b * b) ** 0.5
+
+
+@rule("colour-blind-pair", "runtime", "warn", "Two colours on screen that differ for normal vision come close under "
+      "deuteranopia or protanopia and differ little in lightness, so a colour-blind viewer cannot tell the two "
+      "things apart.", "Part IV, Colours survive colour-blindness",
+      "change one colour's lightness (or take both from the Okabe-Ito palette), or add a dash, shape or label")
+def colour_blind_pair(mon, ev, p):
+    if ev != "play" or isinstance(mon.scene, M.ThreeDScene):
+        return
+    near = float(opt(mon, "cb_distance", 3))           # CIE76 distance below which two simulated colours merge
+    dl = float(opt(mon, "cb_lightness", 15))            # lightness (L*) difference above which they stay apart
+    normal = float(opt(mon, "cb_normal", 60))           # the two colours must differ at least this much to the eye
+    grey = float(opt(mon, "cb_grey", 15))               # chroma below this is a grey: exempt
+    bg = _lab(_BG)
+    cols = {h: (rgb, _lab(rgb)) for h, rgb in _drawn_colours(mon, "colour-blind-pair").items()}
+    cols = {h: v for h, v in cols.items() if _chroma(v[0]) >= grey and _de(v[1], bg) >= 25}
+    hs = sorted(cols)
+    worst = None                                         # one finding per scene: the pair that merges most
+    for i in range(len(hs)):
+        for j in range(i + 1, len(hs)):
+            (ra, la), (rb, lb) = cols[hs[i]], cols[hs[j]]
+            if _de(la, lb) < normal or abs(la[0] - lb[0]) >= dl:
+                continue
+            for kind in _CVD:
+                d = _de(_lab(_simulate(ra, kind)), _lab(_simulate(rb, kind)))
+                if d < near and (worst is None or d < worst[0]):
+                    worst = (d, f"{hs[i]} and {hs[j]} differ (distance {_de(la, lb):.0f}) but under {kind} "
+                                f"are {d:.0f} apart with lightness {abs(la[0] - lb[0]):.0f} apart")
+    if worst:
+        yield "scene", worst[1]
+
+
+@rule("hue-count", "runtime", "warn", "More than seven distinct hues (30 degree bins) are on screen at one settled frame, so "
+      "colour stops stating a kind (DESIGN.md asks for two or three, and seven categories at most).", "Part IV, Colour states a kind",
+      "give the extra things one hue in different lightness, or dim what is not under discussion")
+def hue_count(mon, ev, p):
+    if ev != "play" or isinstance(mon.scene, M.ThreeDScene):
+        return
+    import colorsys
+    most = int(opt(mon, "hue_max", 7))             # DESIGN.md: past seven categories, group them
+    grey = float(opt(mon, "hue_grey", 15))
+    bg = _lab(_BG)
+    bins = {}
+    for h, rgb in _drawn_colours(mon, "hue-count").items():
+        lab = _lab(rgb)
+        if _chroma(rgb) < grey or _de(lab, bg) < 25:
+            continue
+        bins.setdefault(int(colorsys.rgb_to_hsv(*rgb)[0] * 360 // 30), []).append(h)
+    if len(bins) > most:
+        yield "scene", f"{len(bins)} hues on screen (limit {most}): " + ", ".join(v[0] for _, v in sorted(bins.items()))
+
+
+@rule("text-small", "runtime", "warn", "A visible Text or Tex is rendered under 12 pt as scaled on screen; DESIGN.md "
+      "asks for 24 pt at 1080p, a target the videos meet in 69 of 599 scenes.", "Part IV, Readable at 1080p",
+      "raise its font_size (or its scale) to 24 or more, or cut the label")
+def text_small(mon, ev, p):
+    if ev != "play" or isinstance(mon.scene, M.ThreeDScene):
+        return
+    least = float(opt(mon, "min_font", 12))        # DESIGN.md asks 24; the videos use 16-22 throughout (599 scenes), so only the unreadable is flagged
+    small = []
+    for t in leaves(mon.scene, "text-small"):
+        if not isinstance(t, TEXTS()) or visibility(t) < 0.3:
+            continue
+        try:
+            fs = float(t.font_size)           # manim's: initial font size times how far the text was scaled since
+        except (AttributeError, TypeError, ZeroDivisionError):
+            continue
+        if fs < least - 0.5:
+            small.append((fs, t))
+    if small:
+        fs, t = min(small, key=lambda x: x[0])
+        yield "scene", f"{label(t)} is rendered at {fs:.0f} pt (floor {least:.0f}; {len(small)} such texts on screen)"
+
+
+@rule("line-through-box", "runtime", "warn", "A line or arrow crosses the inside of a rectangle that neither of its "
+      "ends touches.", "Part IV, Nearness states membership (a line passes around a box it does not connect to)",
+      "route the line around the box, or end it on the box")
+def line_through_box(mon, ev, p):
+    if ev != "play" or isinstance(mon.scene, M.ThreeDScene):
+        return
+    pad = float(opt(mon, "line_touch", 0.15))            # an end this close to a box connects to it
+    cross = float(opt(mon, "line_cross", 0.15))          # shortest stretch inside a box that counts as crossing
+    X0, Y0, X1, Y1 = frame_box(mon.scene)
+    big = float(opt(mon, "box_max_frac", 0.5)) * (X1 - X0) * (Y1 - Y0)
+    items = list(walk(mon.scene.mobjects))
+    glyphs = {id(s) for m, _ in items if isinstance(m, TEXTS()) for s in m.get_family()}
+    rects = [(m, bbox(m)) for m, ok in items if isinstance(m, M.Rectangle) and id(m) not in glyphs
+             and "line-through-box" not in ok and "*" not in ok and visibility(m) >= 0.3]
+    rects = [(m, b) for m, b in rects if 0 < (b[2] - b[0]) * (b[3] - b[1]) < big]
+    lines = [m for m, ok in items if isinstance(m, M.Line) and not isinstance(m, M.NumberLine) and id(m) not in glyphs
+             and "line-through-box" not in ok and "*" not in ok and visibility(m) >= 0.3]
+    least = float(opt(mon, "box_min_side", 0.5))         # ticks, bars and dots are not boxes a line can pass around
+    found = []
+    inside = lambda pt, b, e: b[0] - e <= pt[0] <= b[2] + e and b[1] - e <= pt[1] <= b[3] + e
+    for ln in lines:
+        a, c = ln.get_start(), ln.get_end()
+        for m, b in rects:
+            if inside(a, b, pad) or inside(c, b, pad):
+                continue                                 # an end touches it: connected (and contains-both is exempt)
+            # nested frames: a rectangle holding other rectangles is a frame around a drawing, not a box
+            if any(o is not m and b[0] <= ob[0] and b[1] <= ob[1] and b[2] >= ob[2] and b[3] >= ob[3] for o, ob in rects):
+                continue
+            if min(b[2] - b[0], b[3] - b[1]) < least:
+                continue
+            t0, t1 = 0.0, 1.0                            # Liang-Barsky: the part of the segment inside the box
+            for lo, hi, p0, dp in ((b[0], b[2], a[0], c[0] - a[0]), (b[1], b[3], a[1], c[1] - a[1])):
+                if abs(dp) < 1e-9:
+                    if not lo < p0 < hi:
+                        t0, t1 = 1.0, 0.0
+                    continue
+                u, v = (lo - p0) / dp, (hi - p0) / dp
+                t0, t1 = max(t0, min(u, v)), min(t1, max(u, v))
+            seg = ((c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2) ** 0.5
+            if t1 > t0 and (t1 - t0) * seg >= cross:
+                found.append(f"a {type(ln).__name__} from ({a[0]:.1f}, {a[1]:.1f}) to ({c[0]:.1f}, {c[1]:.1f}) "
+                                        f"crosses a {type(m).__name__} (box x {b[0]:.1f}..{b[2]:.1f}, y {b[1]:.1f}..{b[3]:.1f}) it does not touch")
+    if found:
+        yield "scene", found[0] + (f" (and {len(found) - 1} more)" if len(found) > 1 else "")

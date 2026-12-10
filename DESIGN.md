@@ -628,7 +628,7 @@ labelled illustrative/schematic.
   (vlint: `arrow-skew`, `title-margin`).
 - **Nearness states membership.** Parts that belong together sit closer to each other than to anything else, so the
   gap between two groups is visibly wider than the gaps inside them. A line or arrow passes around a box it does
-  not connect to, never across it.
+  not connect to, never across it (vlint: `line-through-box`).
 - **Air under the title**: keep ~0.2 between the title's baseline and any shape, image or diagram (vlint: `title-gap`).
 - **Label curves beside them, never on them** (user, recon video). A curve label goes next to one data point on
   the open side (left of a rising stretch, below-right of the last points), not centred on the peak
@@ -655,16 +655,16 @@ labelled illustrative/schematic.
   (`shell_pet` Images).
 
 ## Style
-- Background `#0f1117`, with diagram colours defined at the top of each script.
+- Background `#0f1117`, with diagram colours defined at the top of each script (vlint: `colour-two-names`).
 - Key numbers go in `\textbf{}` (or `\mathbf{}` in maths), in the concept's accent colour.
 - Schematic drawings say so.
 - **Colour states a kind or marks one highlight** (Tufte 2001; Mayer 2021). Two or three hues per frame; past
   seven categories, group them. Of the concept colours on screen, only the one under discussion is at full
   strength (§1b's dimming), so one thing says "look here". Steps in a sequence do not cycle through a rainbow:
-  order is shown by position.
+  order is shown by position (a program flags only frames with over seven hues: `hue-count`).
 - **Colours survive colour-blindness** (Okabe and Ito 2008). Two things the viewer must tell apart never differ by
   red against green alone: they also differ in lightness, dash, shape or label. A new set of category colours
-  comes from the Okabe-Ito palette, and a continuous map is viridis, not a rainbow.
+  comes from the Okabe-Ito palette, and a continuous map is viridis, not a rainbow (a program flags only the closest pairs: `colour-blind-pair`).
 - **No library default is a decision** (Rougier et al. 2014). Axis ranges, tick values, stroke widths, font sizes
   and colours of every plot are set on purpose for this frame.
 - **A recognisable object is drawn as one silhouette, not as primitives stuck together** (user,
@@ -675,7 +675,7 @@ labelled illustrative/schematic.
   which also lets the joins be rounded instead of crossed. Abstract things — a token, a well, a dataset —
   stay abstract; this is for objects the viewer already knows the look of.
 - **Readable at 1080p.** Keep everything 0.3 units inside the frame, with text at least 24 pt and
-  labels in empty space. Nothing overlaps; check every frame of the contact sheet.
+  labels in empty space. Nothing overlaps; check every frame of the contact sheet (a program flags only text under 12 pt: `text-small`).
 
 ## Sounds beside the voice (user, guitar_theory)
 - Synthesise them in the script (numpy into a cached wav, `self.add_sound`), and play them between narration blocks.

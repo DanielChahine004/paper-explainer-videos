@@ -339,6 +339,10 @@ def main():
     now = int(time.time())
 
     items = catalog.scan()
+    held = [i["id"] for i in items if (catalog.vf.folder(i["id"], root) / ".private").exists()]
+    if held:   # a video whose folder holds a file named .private stays off the site (the local catalogue still shows it)
+        print(f"kept off the site (.private): {', '.join(sorted(held))}")
+        items = [i for i in items if i["id"] not in held]
     papers = catalog.papers()
     wsl_root = catalog.rr.inside(catalog.RENDER)   # the render root as the captions' aligner sees it
     accounts = {acc["id"]: acc for acc in reels.index(items, catalog.RENDER)}

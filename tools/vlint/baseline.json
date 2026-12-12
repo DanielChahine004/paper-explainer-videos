@@ -2,6 +2,7 @@
  "videos": {
   "calib": {
    "cue-gap": 8,
+   "mathtex-empty": 1,
    "narration-appendage": 15,
    "number-unsourced": 2,
    "property-scope": 10,

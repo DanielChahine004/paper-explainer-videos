@@ -228,7 +228,8 @@ def index(s):
 @pytest.fixture
 def browser():
     with pw.sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge")
+        ch = os.environ.get("SITE_TEST_CHANNEL", "msedge")   # "chromium" for playwright's own build (Linux)
+        b = p.chromium.launch(channel=None if ch == "chromium" else ch)
         yield b
         b.close()
 
@@ -289,6 +290,23 @@ def test_player_plays_seeks_switches_and_resumes(browser, site):
     pg.locator("section").nth(1).locator(".card", has_text="How alpha works").click()
     assert wait_for(pg, lambda: abs(v.evaluate("(v) => v.currentTime") - 7) < 1.5)      # resumed
     assert not pg.errors
+
+
+def test_share_link_opens_the_video(browser, site):
+    pg = open_page(browser)
+    pg.goto(site["url"])
+    pg.locator(".card").first.wait_for(timeout=30000)
+    pg.locator("section").nth(1).locator(".card", has_text="How alpha works").click()
+    assert wait_for(pg, lambda: pg.locator("#player.on").count() == 1)
+    pg.evaluate("() => { navigator.share = (d) => { window.shared = d.url; return Promise.resolve(); }; }")
+    pg.locator("#share").click()
+    url = pg.evaluate("() => window.shared")
+    assert "#v=" in url
+    pg2 = open_page(browser)                                            # a newcomer opening the shared link
+    pg2.goto(url)
+    assert wait_for(pg2, lambda: pg2.locator("#player.on").count() == 1)
+    assert pg2.locator("#ptitle").text_content() == "How alpha works"
+    assert not pg.errors and not pg2.errors
 
 
 def test_reels_are_the_catalogues_reels(browser, site):

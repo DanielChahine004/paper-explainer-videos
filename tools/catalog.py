@@ -480,7 +480,8 @@ function play(v,pl){cur=v;curPl=pl||null;markSeen(v);document.getElementById('pt
   const pa=document.getElementById('paper');pa.style.display=v.paper&&v.paper.url?'':'none';
   if(v.paper&&v.paper.url){pa.href=v.paper.url;pa.title=v.paper.cite||''}
   load(pos(v.id));loadChapters(v);loadSources(v);player.classList.add('on');
-  if(!history.state)history.pushState({p:1},'')}
+  const u=location.pathname+location.search+'#v='+encodeURIComponent(v.id);   // the address bar holds this video's own link
+  if(!history.state)history.pushState({p:1},'',u);else history.replaceState(history.state,'',u)}
 // speed and captions are remembered per device; the subtitles are fetched and handed over as a blob, so the video
 // itself never needs to be requested with CORS
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -596,7 +597,7 @@ document.getElementById('q').oninput=render;
 async function refresh(){try{const [n,p]=SITE?await SITE.videos():await Promise.all([fetch('/api/videos').then(r=>r.json()),fetch('/api/playlists').then(r=>r.json())]);
   if(JSON.stringify([n,p])!==JSON.stringify([list,pls])){list=n;pls=p;if(!cur)render()}}catch(e){}
   const m=location.hash.match(/^#v=([^&]+)(?:&t=(\d+))?/);   // a shared link (#v=id) or a reel's Full button (#v=id&t=s)
-  if(m){const v=list.find(x=>x.id===decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname);
+  if(m&&!(cur&&cur.id===decodeURIComponent(m[1]))){const v=list.find(x=>x.id===decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);
     if(v){if(m[2]!==undefined)save(v.id,+m[2]);play(v)}}}
 refresh();setInterval(()=>{refresh();if(cur&&!document.hidden&&document.activeElement!==ntext)loadNotes()},20000);window.addEventListener('hashchange',refresh);   // notes others leave appear within 20 s
 </script></body></html>"""

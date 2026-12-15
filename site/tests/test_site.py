@@ -306,6 +306,10 @@ def test_share_link_opens_the_video(browser, site):
     pg2.goto(url)
     assert wait_for(pg2, lambda: pg2.locator("#player.on").count() == 1)
     assert pg2.locator("#ptitle").text_content() == "How alpha works"
+    assert "#v=alpha" in pg2.url                                        # the address bar holds the link
+    pg2.locator("#back").click()
+    assert wait_for(pg2, lambda: pg2.locator("#player.on").count() == 0)
+    assert "#v=" not in pg2.url
     assert not pg.errors and not pg2.errors
 
 

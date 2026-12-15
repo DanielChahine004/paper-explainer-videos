@@ -432,6 +432,9 @@ A number is a summary of something physical, so show that thing.
   0.3 units apart where it matters. Work the gap out in the plan, before the writers: a parallax miss of 3.9 mm on a 106 mm ring is 0.2 units, so
   `semimono_preclinical` needed a magnified crop that the plan had to name as its fallback. Exaggerate the geometry and label it schematic. Avoid symmetric
   setups where the error cancels, and check the gap numerically (`wt_pet` Depth, `prism_pet` Parallax).
+  To magnify a gap between two curves, morph each curve into a resampled window of the same data with the same point
+  count (`Transform`), and draw the measurement on the window: scaling the whole figure instead runs the steep edges
+  up through the title (a 1 mm gap on a 110 mm axis is 0.1 unit).
 - **The drawing does what the words say.** "Escapes through the gaps" means the arrow goes through
   a computed gap. "Clamped to the crystal" means the points are clipped in code. "Light stops at an
   air gap" means the rays end at the joint. Five drawn arrows need five labels or brackets. When the
@@ -538,6 +541,9 @@ labelled illustrative/schematic.
   (an error, a fraction), run the model before writing the sentence, and before a plan note promises it
   (`prototwin_pet` Gamma: planned 0.67 and 1.5, computed 0.62 and 1.2). The calibration video's k-NN
   demo was scripted as "about a millimetre", but the computed error was 0.4 mm.
+  A computed demo is checked against its own invariant before it is staged: a Poisson fit's likelihood must rise at
+  every update (a normalisation slip made it fall, and the first draft showed weights collapsing to a tenth of the
+  truth).
 
 ## 5. Clarity before spectacle
 

@@ -53,6 +53,18 @@ def tex_not_raw(s):
                         yield a, f"non-raw string with a backslash: {body[:40]!r}"
 
 
+@rule("tex-percent", "static", "error", "A Tex/MathTex/lab/num string holds a bare '%', which LaTeX reads as a comment: "
+      "the rest of the string is cut off ('mean relative error (%)' drew as 'mean relative error (').",
+      "Part IV, Editing scripts", "write \\% in a raw string")
+def tex_percent(s):
+    for node in ast.walk(s.tree):
+        if call_name(node) in TEX_CALLS | {"lab", "num"} and node.args and isinstance(node.args[0], (ast.Constant, ast.JoinedStr)):
+            seg = ast.get_source_segment(s.text, node.args[0]) or ""
+            for prefix, body in _str_tokens(seg):
+                if re.search(r"(?<!\\)%", body):
+                    yield node.args[0], f"bare % in {body[:40]!r}"
+
+
 _CTRL = re.compile(r"[\x07\x08\x0b\x0c]")
 
 

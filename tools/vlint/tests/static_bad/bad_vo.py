@@ -164,3 +164,7 @@ def _gx_setter_bug(m):
 
 def _flow_bug(self):
     return flow(["a", "b", "c", "d", "e", "f", "g"])  # expect: flow-stages
+
+
+def _percent_bug():
+    return lab(r"error (%)", 24)  # expect: tex-percent

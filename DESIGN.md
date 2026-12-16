@@ -1297,6 +1297,8 @@ use plain LaTeX or Unicode. Every video renders with GX since the 2026-10-25 des
   cut off in the render (liquid_tc Solver's last equation). Keep ~0.3 from the edges (vlint: `frame-margin`,
   `gx-frame-edge`).
 - Typst cannot set `$a$$b$`, `\$`, or a Tex text starting with `+ `, `- `, `1. ` or `= `; write `$=$ channel`.
+  Not even through `num()`: `num("= x")` came out large with the sign lost, so word the label without a leading sign.
+  A bare `%` in a Tex string is a LaTeX comment and cuts the rest of the label off: write `r"error (\%)"` (vlint: `tex-percent`).
   A `\\` line break works (vlint: `gx-tex`).
 - A MathTex with several underbraces or repeated substrings can fail with "cannot tell these parts
   apart": build the parts as separate MathTex.
@@ -1401,6 +1403,9 @@ CE 607 s, GX 12 s). ManimGL was ruled out: different API, no voiceover.
   something that moves. So the plan gives every scene's last sentence a motion that lasts as long as it does (a
   swarm still flying, a gauge still filling): left to the writers, all five of `slab_crlb`'s bolted an `Indicate`
   on the end to clear `short-scene`.
+  The recipe: bind the last block's tracker, `with self.voiceover(...) as tr:`, and end the block with a gentle
+  pulse on the result, `self.play(Indicate(res), run_time=max(tr.get_remaining_duration(0.3), 0.5))`; a trailing
+  `self.wait` after the block is dropped, and without the play 9 of one video's 11 scenes ended 1 to 3 s short.
 - Whatever the CE scene gets from vlint's runtime monitor, the GX scene needs too, even as a no-op:
   `self.vlint_off("rule-id")` existed only under CE, so a scene that switched a layout rule off for a block
   passed every check and then died on the GPU with `AttributeError` (`mc_recon` Scatter). It is in

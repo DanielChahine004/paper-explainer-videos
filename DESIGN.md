@@ -455,7 +455,9 @@ A number is a summary of something physical, so show that thing.
 Everything on screen is either from the source, computed from the source's own model, or
 labelled illustrative/schematic.
 - **Animate through reported values only.** Use `np.interp` between them, with no invented curve
-  shapes. Keep scales fixed during a move.
+  shapes. Keep scales fixed during a move. A dot walking along
+  a line between reported points carries a readout that snaps to the last reported point passed: the interpolated
+  value in between is not a result (a Dice-against-runtime walk read "7.05 s, 69.9" where the table has 1.73 s and 145.96 s).
 - **When your own model contradicts your script, the script changes.** Run your model while planning, not after the writers, and draw its special cases exactly (`celeritas_optical`: at n = 1.82 against 1.5 no direction is trapped at all six faces, so "only reflects" was cut; the trapped photon above 3.1 eV runs along the body diagonal, and a tilted stand-in escapes). In the i3M Light scene, the
   model showed reflective walls do not compress positions more than black paint, so that claim
   was cut. The same goes for a drawn example: a claim made in general ("at 2 keV the likelihood grows a second
@@ -1356,6 +1358,7 @@ CE 607 s, GX 12 s). ManimGL was ruled out: different API, no voiceover.
 - `match_y` takes a Mobject; for a point use `.set_y(p[1])`.
 - Never `FadeIn(x)` and `Indicate(x)` (or `Circumscribe`) on the same mobject in one `play`: fade in first, then
   pulse in a separate `play` (vlint: `intro-and-pulse`, `vanished-after-intro`).
+- `Indicate` on a group of dots scales the group about its centre and sends the dots off the places they were flying to: pass `scale_factor=1` to recolour only (a bag of sampled features left its plane, and ran over the counter beside it).
 - Never `Indicate` an image: pulse its frame (`framed(...)[1]`) or `Circumscribe` it (vlint: `indicate-image`).
 - Dimming the rest of the screen (a spotlight helper) must only touch `VMobject`s. `scene.mobjects`
   also holds `ValueTracker`s, and fading or restoring them crashes with "Please override in a

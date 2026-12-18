@@ -39,6 +39,7 @@ cp "$VDIR"/*.py "$VDIR/render.sh" "$V/"
 # place they must not, since this is the check the render itself gates on
 [ -f "$VDIR/plan.md" ] && cp "$VDIR/plan.md" "$V/"
 [ -f "$VDIR/vlint.toml" ] && cp "$VDIR/vlint.toml" "$V/"
+[ -f "$VDIR/brief.md" ] && cp "$VDIR/brief.md" "$V/"   # licence-crop reads the brief's licence lines
 [ -f "$VDIR/heard_ok.txt" ] && cp "$VDIR/heard_ok.txt" "$V/"   # words confirmed by ear (tools/voice_prepass.py)
 # and the source's text, for the same reason: number-unsourced reads src/*.txt, and without it here the rule
 # stood down in check.sh and render.sh and ran only when vlint was pointed at the project folder (geant4)

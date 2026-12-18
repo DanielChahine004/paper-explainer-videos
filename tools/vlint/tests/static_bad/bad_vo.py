@@ -26,7 +26,7 @@ def num(t):                                       # a label helper that wraps it
 
 class Flash(Narrated):  # expect: shadows-manim, scene-protagonist
     def construct(self):
-        pic = card("x.png")
+        pic = card("hi-01.png")
         a = Tex(r"\tau = 1")
         b = Tex("\tau = 2")  # expect: tex-not-raw, control-char
         c = MathTex("\\frac{1}{2}")                 # escaped backslash: fine
@@ -36,10 +36,10 @@ class Flash(Narrated):  # expect: shadows-manim, scene-protagonist
         cite = Tex(r"Fig.\ 1: Smith et al., 2020", font_size=18)  # expect: front-page
         g = lab(rf"	extbf{{{2}}} mm")  # expect: control-char
         row = VGroup(a, pic)  # expect: vgroup-non-vmobject
-        row2 = VGroup(a, framed("y.png"))  # expect: vgroup-non-vmobject
+        row2 = VGroup(a, framed("hi-02.png"))  # expect: vgroup-non-vmobject
         ok = Group(a, pic)
         box = VGroup()
-        box.add(card("z.png"))  # expect: vgroup-non-vmobject
+        box.add(card("hi-03.png"))  # expect: vgroup-non-vmobject
         words = Tex(r"this label is really a whole sentence that the narration should be saying instead")  # expect: long-text
         ax = Axes()
         k = ValueTracker(1.0)
@@ -168,3 +168,7 @@ def _flow_bug(self):
 
 def _percent_bug():
     return lab(r"error (%)", 24)  # expect: tex-percent
+
+
+def _crop_bug():
+    return ImageMobject("assets/fig9.png")  # expect: licence-crop

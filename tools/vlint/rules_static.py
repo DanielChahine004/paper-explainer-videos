@@ -915,6 +915,43 @@ def opening_citation(s):
             yield vos[0].node, f"the video opens on the citation: {sens[0][:70]!r}"
 
 
+_WHOLE_PAGE = re.compile(r"^(?:(?:hi|lo)-\d+|front)\.(?:png|jpe?g)$")
+_IMG_CALLS = {"ImageMobject", "figcard", "card", "framed", "px_img"}
+
+
+def _open_licence(brief):
+    """True when brief.md lists an open licence without NoDerivatives under 'Licence lines found'; None when the
+    brief has no such block."""
+    m = re.search(r"Licence lines found[^\n]*\n((?:[ \t]*-[^\n]*\n?)+)", brief)
+    if not m:
+        return None
+    for line in m.group(1).splitlines():
+        t = line.strip().lstrip("-").strip()
+        if t.lower().startswith("own material"):  # the maker's own figures: theirs to crop
+            return True
+        if t and "none found" not in t.lower() and not re.search(r"NoDerivatives|-ND\b|\bND\b", t):
+            return True
+    return False
+
+
+@rule("licence-crop", "static", "error", "The video's brief lists no open licence (none found, or NoDerivatives), "
+      "yet the script loads an image that is not a whole page (a crop of a figure) into a figure card.",
+      "Part II, Reusing a figure", "redraw the figure from its numbers (a table, or values read off it and labelled "
+      "so), or show the whole page small (src/hi-NN.png, lo-NN.png, assets/front.png); for the maker's own figures, "
+      "add '  - Own material: <what>' under the brief's licence lines")
+def licence_crop(s):
+    brief = s.path.parent / "brief.md"
+    if not brief.exists() or _open_licence(brief.read_text(encoding="utf-8", errors="replace")) is not False:
+        return
+    for node in ast.walk(s.tree):
+        if call_name(node) in _IMG_CALLS:
+            for a in ast.walk(node):
+                if isinstance(a, ast.Constant) and isinstance(a.value, str) \
+                        and re.search(r"\.(?:png|jpe?g)$", a.value, re.I) and not _WHOLE_PAGE.match(Path(a.value).name):
+                    yield node, f"loads {Path(a.value).name}, a crop, though the brief lists no open licence"
+                    break
+
+
 @rule("front-page", "static", "warn", "The video credits a paper (an 'et al.' citation) but never shows the paper's "
       "front page, so a viewer who knows the paper cannot recognise it (user, pet_explorer).", "Part I §1, opening",
       "tools/front_page.sh <video> writes assets/front.png; show front_page() in the first scene while the voice poses "

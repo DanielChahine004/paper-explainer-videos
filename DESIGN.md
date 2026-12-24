@@ -647,7 +647,8 @@ labelled illustrative/schematic.
 - **A reading goes beside a bar thinner than the number**: place it beside the bar at the right height, never centred across it (vlint: `label-overhang`).
 - **Moving curves are polylines** (user, laser_rt Bragg sweep). A curve rebuilt every frame (`always_redraw`) is drawn
   with `VMobject().set_points_as_corners(points)` from a fixed, dense sample set, extra-dense around
-  any peak or edge (vlint: `redraw-plot`).
+  any peak or edge (vlint: `redraw-plot`). Start it with at least two distinct points: a one-point curve makes ManimGX
+  recurse until it crashes (`RecursionError`, cion_pet_physics Stopping).
   The function itself must also be smooth in the parameter: a singular core sampled on a grid that
   moves with it (a Bragg peak at z = R, renormalised by its sampled maximum) pumps the whole curve
   as the peak crosses grid points. Average singular parts over each grid cell (integrate them

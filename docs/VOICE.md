@@ -38,6 +38,7 @@ These rules are also in [DESIGN.md](DESIGN.md) (Part II, Narration):
 - **Keep sentences short.** Use a colon or full stop where a pause helps, since each sentence is
   generated and checked on its own.
 - **Avoid a bare letter "l".** Write "scattering length" or "ell".
+- **A name said wrong gets its sound in `NAMES` (`voices.py`)**, once a listener has confirmed it; every video then says it right.
 - **Respell any word Whisper keeps mishearing.** "Poisson" came out as "Hwasong" once.
 
 ## Checking the result

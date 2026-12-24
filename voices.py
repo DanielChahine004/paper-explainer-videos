@@ -119,15 +119,23 @@ class EspeakService(_FileService):
 _LONE_A = re.compile(r"(?<![\w'’\-\[])A(?![\w'’\-\]])")
 
 
+# Names Kokoro's phonemiser reads wrong, with the sound to say instead (misaki phonemes). Add a name here when a listener
+# hears it wrong: only the lines that say it are voiced again.
+# All checked by ear by the user, 24 Dec 2026.
+NAMES = {"Mie": "mˈi", "Poisson": "pwɑsˈɑn", "Fourier": "fˈʊɹiˌA", "Bethe": "bˈAtə",
+         "Roncali": "ɹˌɔnkˈɑli", "Cramér": "kɹˈAməɹ", "Cramer": "kɹˈAməɹ"}
+_NAMES = re.compile(r"(?<![\w\[])(" + "|".join(NAMES) + r")(?![\w\]])")
+
+
 def letters_for_kokoro(text):
     """Pin each lone capital A that is a letter to its name, /eɪ/ ("ay"). Kokoro's phonemiser reads a lone A before a
     lowercase word as the article, a quick "uh" that runs into the word before (c12_pet_dose's "a P M M A block" was
     heard as "P M Emma"; "site A", "t A", "A major" likewise). A sentence's first word is left alone: there "A" is
-    the article ("A beam enters", "A G A N"). Only the text sent to the voice changes, never the script."""
+    the article ("A beam enters", "A G A N"). Names in NAMES get their sound the same way. Only the text sent to the voice changes, never the script."""
     def pin(m):
         before = text[:m.start()].rstrip()
         return "A" if not before or before[-1] in ".?!:" else "[A](/ˈA/)"
-    return _LONE_A.sub(pin, text)
+    return _NAMES.sub(lambda m: f"[{m[1]}](/{NAMES[m[1]]}/)", _LONE_A.sub(pin, text))
 
 
 class KokoroService(_FileService):

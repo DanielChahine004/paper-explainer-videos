@@ -846,7 +846,7 @@ labelled illustrative/schematic.
   picture, such as a panel letter being replaced, is marked `vlint_ok(t, "text-on-figure")`.
 - **Any figure in a supplied paper may be shown** (user, `pet_explorer`: "these videos are not shown to the public ...
   if we've gotten access to the paper and given it to you treat that as confirmation that it's allowed for everything
-  in the paper to be used and shown"). The videos are for private viewing, so the licence never forces a redraw:
+  in the paper to be used and shown"). This holds on the public site too (user, 24 Dec 2026), so a licence never forces a redraw:
   the per-figure choice in §4 decides (real data and dense plots reused, mechanisms redrawn). Credit each reused
   figure on screen while it shows ("Fig. 3: Badawi et al., J Nucl Med 2019", `credit()`).
 - **Cut the printed labels off a reused panel and draw them** (times, doses, panel letters): a `Tex` under each

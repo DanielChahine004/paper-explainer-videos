@@ -168,7 +168,3 @@ def _flow_bug(self):
 
 def _percent_bug():
     return lab(r"error (%)", 24)  # expect: tex-percent
-
-
-def _crop_bug():
-    return ImageMobject("assets/fig9.png")  # expect: licence-crop

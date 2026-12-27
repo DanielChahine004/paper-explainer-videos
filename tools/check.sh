@@ -26,6 +26,10 @@ if [ "${1:-}" = all ]; then
   exit $rc
 fi
 V=$1; shift || true
+# a video whose scenes are Cairo (cairo/KIT.md) has its own checks
+for d in "$here/../$V" "$here/../private/$V"; do
+  if [ -d "$d" ] && grep -q "ckit" "$d"/*.py 2>/dev/null; then exec bash "$here/../cairo/check.sh" "$V" "$@"; fi
+done
 source "$here/sync.sh"
 scenes="${*:-$SCENES_ALL}"
 echo "== $V: static"

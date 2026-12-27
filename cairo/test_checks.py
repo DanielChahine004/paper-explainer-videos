@@ -469,6 +469,15 @@ class Solid(unittest.TestCase):
             self.assertLess(np.linalg.norm((lab[:2] + lab[2:]) / 2 - v.screen((1, 1, 1), t)), 5.0)
 
 
+class LivePulse(unittest.TestCase):
+    def test_pulse_on_a_live_is_refused(self):
+        """mixed_beam Compare: a pulsed Live glow drifted off its beam end and no check saw it."""
+        v = Value(0)
+        glow = Live(lambda: [Circle(0.2, RED, p=(-3, 1))] if v() > 0.5 else [], name="glow")
+        with self.assertRaises(TypeError):
+            pulse(glow)
+
+
 class Narration(unittest.TestCase):
     def test_voice_by_video_and_scene_under_the_render_root(self):
         root = Path(tempfile.mkdtemp())

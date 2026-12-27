@@ -6,6 +6,8 @@ paths are relative to where you run it). Render processes: `$JOB_THREADS`, else 
 Units are Manim's (frame 14.22 x 8, centre origin, y up), sizes are Manim font sizes, colours '#rrggbb' or WHITE, GREY, BLUE,
 TEAL, GREEN, YELLOW, ORANGE, RED, PURPLE, CYAN. `UP DOWN LEFT RIGHT` are vectors.
 
+A whole video: one scene file each in the video's folder; `bash tools/check.sh <video>` checks them all, `bash cairo/join.sh <video> <Scene...>` joins the rendered scenes.
+
 ```python
 from ckit import *
 s = Scene(cues={"a": 0.5, "b": 3, "c": 6, "d": 9}, duration=16)   # silent scene. Narrated: s = Scene(voice="video/Scene")
@@ -40,7 +42,7 @@ s.at("c", morph(eq, eq2, 1.2), fade_out(frame))                    # eq is gone,
 s.at("c", move(ball, (3, -1)), shift(box, LEFT * 0.5), recolor(ring, RED), fade_to(tri, 0.3), pulse(ar))
 s.at("d", resize(eq2, 0.6, to=(-4.5, 1.0)))                            # resize(obj, k, to=point)
 s.at("d", grow(ar))                                                # from an arrow's tail, else the centre
-# --- values: Live(fn) is rebuilt each frame from them (curves, moving labels)
+# --- values: Live(fn) is rebuilt each frame from them (curves, moving labels). A Live cannot be pulsed (error): swell it with a Value
 g = Value(0.5)
 ax = Axes((0, 4), (0, 1), 5, 2.4, pos=(1, 0), xlabel="z", ylabel="power", x_ticks=(0, 2, 4), y_ticks=(0, 1))
 curve = Live(lambda: ax.curve(lambda z: np.exp(-g() * z), CYAN))   # ax.p(x, y) -> point; curve(f, x1=, extra=[kink])

@@ -475,6 +475,8 @@ labelled illustrative/schematic.
   0.897) and no separation at all. When the thing is named but not measured, draw it as a thing and not as a
   quantity: it is now a person standing where the bar stood, with the dial that is the point of the sentence
   above them. Ask it of every unlabelled shape that shares a scale with a labelled one.
+  A crowd of dots states its mix, and two peaks drawn equally tall state equal doses: `mixed_beam` let two carbon ions
+  to one helium run beside a plot reading 54 % helium, so match the count to the number or write the scaling on screen.
   **A drawing to scale states a value too, so compute what it states before drawing it** (pet_g4_configs). The
   obvious picture of acceptance was the scanner from the side with gamma pairs fanning out of the centre, the caught
   ones lit. At the paper's own geometry that picture says about 45% for Ring-PET, 16% for Ring-PET2 (its four rings

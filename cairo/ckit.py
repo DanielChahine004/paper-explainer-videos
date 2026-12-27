@@ -785,7 +785,9 @@ def fade_to(obj, a, dur=0.6):
 
 
 def pulse(obj, k=1.2, color=YELLOW, dur=0.9):
-    """Swell and colour, then back: draws the eye to a thing already on screen."""
+    """Swell and colour, then back: draws the eye to a thing already on screen. A Live is redrawn each frame, so it cannot swell: pulse a fixed object."""
+    if any(isinstance(o, Live) for o in [obj, *obj.leaves()]):
+        raise TypeError(f"pulse({obj.name}): a Live cannot swell, it would only drift; drive its size with a Value")
     c = obj.center()
 
     def fn(o, t0, t1):

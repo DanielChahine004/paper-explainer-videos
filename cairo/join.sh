@@ -1,12 +1,17 @@
 #!/bin/bash
-# bash cairo/join.sh <video> <Scene...>: joins the rendered Cairo scenes with their sound into <video>_explainer_narrated.mp4 and a smaller
+# bash cairo/join.sh <video | folder> <Scene...>: joins the rendered Cairo scenes with their sound into <video>_explainer_narrated.mp4 and a smaller
 # <video>_explainer_small.mp4 (same size, crf 26, as tools/render_lib.sh makes it), and copies both to the video's folder.
 # Reads $RENDER_ROOT/<video>/m_<Scene>/videos/<video>_vo/1080p60/<Scene>.mp4 (default root ~/slab_render).
 set -euo pipefail
 H=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -ge 2 ] || { echo "usage: bash cairo/join.sh <video> <Scene...>" >&2; exit 2; }
 V=$1; shift
-D="$H/$V"; [ -d "$D" ] || D="$H/private/$V"; [ -d "$D" ] || { echo "join.sh: no video folder $V" >&2; exit 2; }
+case "$V" in   # a name, or the video's folder
+  */*) D=$V ;;
+  *) D="$H/$V"; [ -d "$D" ] || D="$H/private/$V" ;;
+esac
+[ -d "$D" ] || { echo "join.sh: no video folder $V" >&2; exit 2; }
+D=$(cd "$D" && pwd); V=${D##*/}
 W="${RENDER_ROOT:-$HOME/slab_render}/$V"; OUT=${V}_explainer_narrated.mp4; SMALL=${V}_explainer_small.mp4
 ff() { pixi run --manifest-path "$H/pixi.toml" -e cairo "$@"; }
 cd "$W"; : > list.txt; want=0

@@ -4,6 +4,9 @@
                                per section with every mark cued on a dot: lint the words and voice them before the split
     python tools/planvo.py <video> skeleton [Scene ...]                         the voiceover blocks of the named
                                scenes, with one self.at() per mark, for a writer to fill in
+    python tools/planvo.py <video> vo      the whole narration script of a Cairo video, <video>_vo.py (cairo/voice.sh); the
+                               plan needs a line `Paper: Authors, "Title", venue` above its first section
+    python tools/planvo.py <video> scenes  the scene names, in the plan's order
 Copied into g4_setup, pet_g4_configs and pet_mrpc before it lived here.
 """
 import re
@@ -61,7 +64,32 @@ def scene(name, st, words):
     return out + ("        self.wait(0.5)\n" if not words else "") + "\n\n"
 
 
+def paper_line():
+    """The plan's `Paper:` line: the site takes the video's title from it."""
+    head = re.split(r"^##\s", (here / "plan.md").read_text(encoding="utf-8"), maxsplit=1, flags=re.M)[0]
+    found = re.findall(r"^Paper:[ \t]*(.*\S)[ \t]*$", head, re.M)
+    if len(found) != 1 or not re.search(r'"[^"]+"', found[0]) or '"""' in found[0] or "\\" in found[0]:
+        sys.exit(f'planvo: {here / "plan.md"} needs one line above its first section: Paper: Authors, "Title", venue')
+    return found[0].rstrip(".")
+
+
 mode, names = sys.argv[2], sys.argv[3:]
+if mode == "scenes":
+    print(*plan.scenes)
+    sys.exit()
+if mode not in ("words", "skeleton", "vo"):
+    sys.exit(__doc__)
+if mode == "vo":
+    print(f'''"""{here.name}: {paper_line()}.
+
+Narration only, generated from plan.md by tools/planvo.py; the scenes are drawn in Cairo."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from kit import *  # noqa
+
+''')
 if mode == "words":
     print('import sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent))\n'
           'from common import *  # noqa\n\n')

@@ -1,9 +1,9 @@
 # Instructions for coding agents
 
 This repo turns a research paper (or a topic, or a set of papers) into a narrated, animated explainer
-video: Manim scenes rendered on the GPU by ManimGX (or by Manim Community where ManimGX isn't installed), a
-Kokoro voice (Chatterbox optional) with Whisper word timings, and visuals synced to the narration word by word. Write scenes in the
-API both engines share, because vlint's runtime checks always run under Manim Community. When asked to make a video, follow this file and `DESIGN.md`.
+video: scenes drawn in Cairo with the kit in `cairo/` (CPU only; since 28 Dec 2026), a
+Kokoro voice (Chatterbox optional) with Whisper word timings, and visuals synced to the narration word by word. Older
+videos are Manim scenes (ManimGX or Manim Community) and are changed in Manim, in the API both share. When asked to make a video, follow this file and `DESIGN.md`.
 
 ## Before anything else
 
@@ -29,13 +29,15 @@ own videos; see the README, "Your own videos"). Every tool finds a video by name
 2. **Prompt:** `bash tools/brief.sh <video>` prints the whole prompt a building agent starts from. One agent
    makes one video from `brief.md` and `DESIGN.md`; `narration.md`, `plan.md`, `<name>_vo.py` and
    `render.sh` are its outputs. It follows DESIGN Part III, steps 1 to 8.
-3. **Draw with kit:** scenes use `from kit import *`; read `KIT.md` before writing a helper.
-   `python tools/kit_promote.py <video>` names the helpers another video also wrote.
-4. **Scene writers (optional):** once `plan.md` exists, `python tools/writers.py split <video>` cuts one folder
+3. **Draw with the Cairo kit:** scenes use `from ckit import *`; read `cairo/KIT.md` before writing a helper. One file per scene.
+   (An older Manim video: `from kit import *`, `KIT.md`, `python tools/kit_promote.py <video>`.)
+4. **Scene writers (optional):** once `plan.md` exists, give each writer its scenes' part of it. Manim videos: `python tools/writers.py split <video>` cuts one folder
    per writer and `python tools/writers.py merge <video>` splices them back.
 5. **Check and render** (in bash: Linux, macOS or Git Bash on Windows; through the `.sh` files, never manim directly):
    - `bash tools/check.sh <video>`: static checks, then every scene in skip mode (~25 s).
-   - `QUALITY=-ql bash tools/run_v.sh <video>` to draft, `QUALITY=-qh` for the final.
+   - `bash cairo/voice.sh <video>` voices the plan, `bash cairo/render.sh <video>` renders what changed and joins it.
+   - `bash cairo/look.sh <video> <Scene> cues` (or `strip`): a scene's frames at every cue, or at every step.
+   - Manim videos: `QUALITY=-ql bash tools/run_v.sh <video>` to draft, `QUALITY=-qh` for the final.
    - `bash tools/watch.sh <video>`: the finished video sampled where the picture changes.
 6. **Learn:** sharpen or add a rule in `DESIGN.md` (§0) before calling the video done. If a program could have
    caught the mistake, add a vlint rule with a planted bug (`tools/vlint/README.md`); a pre-commit hook runs

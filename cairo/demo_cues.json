@@ -1,0 +1,3 @@
+{"duration": 41.5, "fps": 60, "width": 1920, "height": 1080,
+ "cues": {"title": 0.4, "eq": 2.0, "charge": 5.0, "swap": 7.5, "axes": 11.0, "trace": 12.5, "energy": 16.0, "tumour": 21.5,
+          "zoom": 24.0, "nuclei": 25.5, "photons": 28.0, "solid": 31.5, "turn": 33.0, "pair": 36.0, "end": 40.0}}

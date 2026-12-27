@@ -41,3 +41,20 @@ chatterbox-tts = "==0.1.7"
 [pypi-options]
 extra-index-urls = ["https://download.pytorch.org/whl/cu124"]
 no-build-isolation = ["paperstore"]   # built with the hatchling above, not an isolated one from the torch index
+
+# The plain-Cairo scene kit (cairo/KIT.md): an environment of its own, so the one above stays as it is
+[feature.cairo.activation.env]
+PYTHONUTF8 = "1"
+
+[feature.cairo.dependencies]
+python = "3.13.*"
+numpy = "2.5.*"
+cairo = "1.18.*"
+cairocffi = "1.7.*"
+ffmpeg = "*"
+
+[feature.cairo.pypi-dependencies]
+typst = "==0.15.2"   # sets the glyph outlines of all text and maths
+
+[environments]
+cairo = { features = ["cairo"], no-default-feature = true }

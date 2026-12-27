@@ -24,11 +24,11 @@ import typst
 
 FW, FH, PXW, PXH, FPS = 14.222222, 8.0, 1920, 1080, 60
 PPU = PXH / FH
-MIN_SIZE = 22.0      # font_size floor: capitals about 21 px tall
+MIN_SIZE = 24.0      # font_size floor (DESIGN.md): capitals about 23 px tall
 UP, DOWN, LEFT, RIGHT, ORIGIN = (np.array(v, float) for v in ((0, 1), (0, -1), (-1, 0), (1, 0), (0, 0)))
 WHITE, BLACK, GREY, YELLOW, RED, ORANGE, GREEN, BLUE, TEAL, PURPLE, CYAN = (
     "#ffffff", "#000000", "#9a9a9a", "#ffd84d", "#ff5c5c", "#f08a4b", "#3fb27f", "#4c8fe0", "#2ec4b6", "#b18cf0", "#00ffff")
-Rule = Literal["frame", "overlap", "crossing", "size", "overrun", "cue", "cover", "gap"]
+Rule = Literal["frame", "overlap", "crossing", "size", "overrun", "cue", "cover", "gap", "runon", "sum"]
 MIN_GAP = 0.08       # between a label and a box or another label
 LIGHT = np.array([-0.3, 0.7, 0.65]) / np.linalg.norm([-0.3, 0.7, 0.65])     # towards the light, in camera axes
 NOW: list = [None]   # the time of the frame being built; None at build time (= after everything registered)
@@ -631,6 +631,8 @@ class Typeset(Group):
                f'#set align({align})\n{body}\n')
         k = size / 96 / 100                                # units per pt: font_size 96 is an em of 1 unit
         label = f'{label} "{_PART.sub(lambda m: m.group(2), source)[:30]}"'
+        self.size = size
+        self.words = _PART.sub(lambda m: m.group(2), source)
         self.parts: dict = {}
         glyphs = []
         for cs, fill, width in compile_glyphs(src):
@@ -1653,6 +1655,8 @@ class Scene:
                 add("overlap", texts[i], t, f"over {texts[j].name}", other=texts[j].name)
         inner = G + np.array([1, 1, -1, -1]) * np.minimum(0.03, (G[:, 2:] - G[:, :2]).min(1) * 0.2)[:, None]
 
+        self._check_words(glyphs, t, add)
+
         # a filled thing over a label: drawn on top of it, or under only part of it (a panel holding it is fine)
         for order, p, b in fills:
             if "cover" in p.owner.silenced:
@@ -1716,6 +1720,36 @@ class Scene:
                 if "crossing" not in glyphs[i][0].owner.silenced and _hits_box(a, b, inner[i]):
                     x, y = (inner[i][:2] + inner[i][2:]) / 2
                     add("crossing", p.owner, t, f"crosses {texts[i].name} at ({x:.1f}, {y:.1f})", other=texts[i].name)
+
+    def _check_words(self, glyphs, t, add):
+        """Two labels that read as one line (runon), and sums on screen that are false (sum)."""
+        lines: dict = {}
+        for p, b in glyphs:
+            _, box, col, a = lines.get(id(p.text), (p.text, b, p.color, 1.0))
+            lines[id(p.text)] = (p.text, np.r_[np.minimum(box[:2], b[:2]), np.maximum(box[2:], b[2:])], col, min(a, p.alpha))
+        rows = [r for r in lines.values() if r[3] >= 0.5 and "\n" not in r[0].words]
+        after = {}                                                           # the label that follows each on its line
+        for i, (x, a, ca, _) in enumerate(rows):
+            for j, (y, b, cb, _) in enumerate(rows):
+                gap, shared = b[0] - a[2], min(a[3], b[3]) - max(a[1], b[1])
+                if i == j or gap < 0 or gap > 0.5 or shared < 0.35 * min(a[3] - a[1], b[3] - b[1]):
+                    continue
+                if gap < after.get(i, (0.5, 0))[0]:
+                    after[i] = (gap, j)
+                em = min(x.size, y.size) / 96
+                if (MIN_GAP <= gap < 1.5 * em and np.abs(ca - cb).max() < 0.25 and _WORD.search(x.words) and _WORD.search(y.words)
+                        and "runon" not in x.silenced | y.silenced):
+                    add("runon", x, t, f"reads on into {y.name}, {gap:.2f} to its right", other=y.name)
+        starts = set(range(len(rows))) - {j for _, j in after.values()}
+        for i in starts:
+            x, said, seen = rows[i][0], rows[i][0].words, {i}
+            while i in after and after[i][1] not in seen:
+                i = after[i][1]
+                seen.add(i)
+                said += " " + rows[i][0].words
+            for false in _false_sums(said):
+                if not any("sum" in rows[k][0].silenced for k in seen):
+                    add("sum", x, t, false, other=false)
 
     # ---------------- drawing
     def paint(self, c, t):
@@ -1915,6 +1949,29 @@ def _ffmpeg():
 
 def _encode_part(work):
     _RENDERING._encode(*work)
+
+
+_WORD = re.compile(r"[^\W\d_]{3}")
+_NUM = r"[-\u2212]?\d+(?:\.\d+)?"
+_SUM = re.compile(rf"(?<![\w.^)/*\u00d7\u00f7+\u2212-])(?<![/*\u00d7\u00f7+\u2212-] )({_NUM}(?:\s*[-+/*\u2212\u00d7\u00f7]\s*{_NUM})+)\s*=\s*({_NUM})(?![\w.]*[\w(^])(?!\s*[-+/*\u2212\u00d7\u00f7])")
+
+
+def _false_sums(words: str) -> list[str]:
+    """The sums of plain numbers in a line of text whose right side is wrong at the precision it is written to:
+    '12 / 3 = 3.999' is, '11.998 / 3 = 3.999' is not."""
+    out = []
+    for left, right in _SUM.findall(words):
+        value = 0.0
+        for sign, term in re.findall(r"(^|(?<=[\d\s])[-+\u2212](?=\s*\d))\s*([^+\u2212-]+|[-\u2212][^+\u2212-]+)", left):
+            first, *rest = re.split(r"([/*\u00d7\u00f7])", term.replace("\u2212", "-"))
+            v = float(first)
+            for op, n in zip(rest[::2], rest[1::2]):
+                v = v * float(n) if op in "*\u00d7" else v / float(n)
+            value += -v if sign in ("-", "\u2212") else v
+        digits = len(right.partition(".")[2])
+        if abs(value - float(right.replace("\u2212", "-"))) > 0.5000001 * 10 ** -digits:
+            out.append(f"{left} = {right} is false: it is {value:.6g}")
+    return out
 
 
 def _inside(points, poly):

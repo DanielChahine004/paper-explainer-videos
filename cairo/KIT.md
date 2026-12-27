@@ -94,7 +94,8 @@ The next block starts when this one's audio ends. `s.cue("b")` is a cue's time i
 ## Checks (`check` and `render` exit 1 on any finding)
 `frame` outside the frame; `overlap` text over text; `crossing` a line over a label; `cover` a dot, filled shape, 3-D
 face or image over a label (a panel drawn under a label and holding all of it is fine); `gap` a label within 0.08 of
-another label or of a closed outline (Surround excepted); `size` text below 22; `overrun` an animation runs into the
+another label or of a closed outline (Surround excepted); `size` text below 24; `runon` two labels of one
+colour so near on one line that they read as one; `sum` a false sum (`12 / 3 = 3.999`), whole or in pieces; `overrun` an animation runs into the
 next narration block (or past the end); `cue` no such bookmark. Silence with `ok(obj, "rule")`.
 Not checked: shapes over shapes, a colour that cannot be seen, one symbol set in two styles.
 

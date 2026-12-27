@@ -3,6 +3,7 @@ import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 import numpy as np
 from ckit import *
+from ckit import _false_sums
 
 HERE = Path(__file__).resolve().parent
 
@@ -87,6 +88,41 @@ class Faults(unittest.TestCase):
             s.add(t)
             return t
         self.plant("size", build)
+
+    def test_size_floor_is_24(self):
+        s = Scene(duration=1)
+        s.add(Text("source note", 22), Text("as small as it goes", 24).move_to((0, -2)))
+        self.assertEqual([(f.rule, "source note" in f.name) for f in s.check()], [("size", True)])
+
+    def test_two_labels_that_read_as_one_line(self):
+        def build(s):
+            a = Text("subtraction computed here", 24, GREY).move_to((-3, -3.6))
+            b = Text("depth in water (mm)", 26, GREY).next_to(a, RIGHT, 0.2).shift((0, 0.12))    # Tail of mixed_beam, 28 Dec 2026
+            s.add(a, b)
+            return b
+        self.plant("runon", build)
+
+    def test_neighbours_that_do_not_read_as_one_line(self):
+        s = Scene(duration=1)
+        a = Text("carbon", 28, ORANGE).move_to((-3, 1))
+        s.add(a, Text("helium", 28, BLUE).next_to(a, RIGHT, 0.2),                    # another colour
+              Text("network", 28).move_to((-3, -1)), Text("nothing moved", 28).move_to((1, -1)),     # far apart
+              Text("0", 28).move_to((-3, -3)), Text("20", 28).move_to((-2.6, -3)))    # tick labels
+        self.assertEqual(s.check(), [])
+
+    def test_false_sum_built_from_pieces(self):
+        def build(s):
+            eq = Text("=", 42)
+            s.add(eq, Text("12 / 3", 42).next_to(eq, LEFT, 0.22), Text("3.999", 44).next_to(eq, RIGHT, 0.22))  # Ring, 28 Dec 2026
+            return eq
+        self.plant("sum", build)
+
+    def test_which_sums_are_false(self):
+        for bad in ("12 / 3 = 3.999", "4 / 1 = 4.002", "2 + 2 = 5", "318 \u2212 104 = 215", "2 \u00d7 3 + 1 = 8", "10 - 2 \u00d7 3 = 24"):
+            self.assertEqual(len(_false_sums(bad)), 1, bad)
+        for good in ("12 / 3 = 4", "11.998 / 3 = 3.999", "318 \u2212 104 = 214", "3.11 \u2212 1 = 2.11", "2 \u00d7 3 + 1 = 7", "1 / 3 = 0.33",
+                     "x / 3 = 4", "mass / charge = 4", "2^3 / 2 = 4", "5 to 7 %", "E = 2 + 3", "1 + x + 2 = 9", "2 / 3 = 4 / 6"):
+            self.assertEqual(_false_sums(good), [], good)
 
     def test_overrun(self):
         s = Scene(voice=fixture_voice())

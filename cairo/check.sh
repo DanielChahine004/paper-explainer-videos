@@ -13,5 +13,11 @@ for s in $S; do
   [ "$(cat "$T/$s.rc")" = 0 ] || bad=$((bad + 1))
   sed "s/^/  $s: /" "$T/$s"
 done
-echo "== $V: $(echo $S | wc -w | tr -d ' ') Cairo scenes, $bad with errors"
+# every number on screen is in the paper's text, or its line says where it came from (vlint's own rule; a '#c98090' is a colour)
+for s in $S; do
+  (pixi run --manifest-path "$H/pixi.toml" python "$H/tools/vlint" check "$D/$s.py" || true) > "$T/v" 2>&1
+  grep -q "^vlint:" "$T/v" || { sed "s/^/  $s: /" "$T/v"; echo "check.sh: vlint did not run on $s" >&2; exit 1; }
+  if grep "number-unsourced" "$T/v" | grep -v "source: '#" | sed 's/^/  /'; then bad=$((bad + 1)); fi
+done
+echo "== $V: $(echo $S | wc -w | tr -d ' ') Cairo scenes, $bad failed checks"
 [ "$bad" = 0 ]

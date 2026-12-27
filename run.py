@@ -7,7 +7,7 @@ OUT = HERE / "results"; OUT.mkdir(exist_ok=True)
 ROUNDS = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 LIMIT = 300   # s; a scene that takes longer is reported as too slow and not repeated
 SCENES = ("Blank DotsCloud1k DotsCloud10k DotsCloud50k DotsObjects1k DotsObjects10k TracksJoined1k TracksJoined10k "
-          "TracksObjects1k TracksObjects10k CellsZoom MovingCloud10k MovingCloud50k MovingObjects1k MovingObjects10k").split()
+          "TracksReveal10k TracksObjects1k TracksObjects10k CellsZoom MovingCloud10k MovingCloud50k MovingObjects1k MovingObjects10k").split()
 os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:16])
 os.environ["UV_CACHE_DIR"] = str(W / "uv_cache")
 os.environ["UV_PYTHON_INSTALL_DIR"] = str(W / "python")

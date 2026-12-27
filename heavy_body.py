@@ -57,6 +57,12 @@ class TracksJoined1k(Grow):
         self.grow(lambda k: joined([np.concatenate(T[:k])], stroke_color=BLUE, stroke_width=1))
 class TracksJoined10k(TracksJoined1k): n = 10000
 
+class TracksReveal10k(Scene):
+    """The joined tracks drawn once and uncovered by Create, not rebuilt every frame."""
+    def construct(self):
+        m = joined([np.concatenate([poly(p) for p in tracks(10000)])], stroke_color=BLUE, stroke_width=1)
+        self.play(Create(m), run_time=SECS, rate_func=linear)
+
 class TracksObjects1k(Scene):
     n = 1000
     def construct(self):
@@ -69,7 +75,7 @@ class CellsZoom(Scene):
     def construct(self):
         um = 14.2 / 100                      # scene units per micrometre, at the start
         c = Circle(radius=4.6 * um).points
-        xy = [(10 * i + 5 * (j % 2), 10 * j) for i in range(-65, 66) for j in range(-38, 39)]
+        xy = [(10 * i + 5 * (j % 2), 10 * j) for i in range(-65, 66) for j in range(-37, 38)]
         cells = joined([np.concatenate([c + [x * um, y * um, 0] for x, y in xy])], stroke_color=GREY_B, stroke_width=1)
         near = Line(ORIGIN, RIGHT * 50 * um, color=ORANGE, stroke_width=6)
         far = Line(ORIGIN, UP * 0 + LEFT * 670 * um, color=BLUE, stroke_width=6)

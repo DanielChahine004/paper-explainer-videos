@@ -645,6 +645,9 @@ labelled illustrative/schematic.
   frame edge stops short of a word or passes on its far side (pet_photon_ml: "the text LYSO is hidden behind
   the dimension line") (vlint: `ink-through-label`, `label-on-ink`, `arrow-over-label`).
 - **A reading goes beside a bar thinner than the number**: place it beside the bar at the right height, never centred across it (vlint: `label-overhang`).
+- **Thousands of dots or tracks are one object** (ManimGX benchmark, branch `gx-heavy-bench`). Dots: one `PMobject`, moved by
+  setting its `points`; tracks or cells: one `VMobject` holding every path, uncovered by one `Create`. At 10,000 this rendered
+  4 to 8 times faster than one object per item, or than rebuilding the joined object each frame; below about 1,000 either will do.
 - **Moving curves are polylines** (user, laser_rt Bragg sweep). A curve rebuilt every frame (`always_redraw`) is drawn
   with `VMobject().set_points_as_corners(points)` from a fixed, dense sample set, extra-dense around
   any peak or edge (vlint: `redraw-plot`). Start it with at least two distinct points: a one-point curve makes ManimGX

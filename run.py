@@ -34,13 +34,16 @@ for i in range(ROUNDS):
             r = None
         wall = time.time() - t0; stop.set(); th.join(); c1 = resource.getrusage(resource.RUSAGE_CHILDREN)
         if r is None:
-            slow.add(s); rows.append([i, s, "", f">{LIMIT}", "", "", ""]); print(s, "TOO SLOW: over", LIMIT, "s", flush=True); continue
-        if r.returncode: sys.exit(f"FAILED {s}: {(r.stdout + r.stderr)[-1500:]}")
-        inside = float(re.search(r"rendered in ([\d.]+) s", r.stdout + r.stderr).group(1))
+            slow.add(s); rows.append([i, s, "", f">{LIMIT}", "", "", "", ""]); print(s, "TOO SLOW: over", LIMIT, "s", flush=True); continue
+        done = re.search(r"rendered in ([\d.]+) s", r.stdout + r.stderr)
+        if not done: sys.exit(f"FAILED {s} (exit {r.returncode}): {(r.stdout + r.stderr)[-1500:]}")
+        if r.returncode:   # the video was reported complete, then the program ended badly: counted, times kept
+            print(f"BAD EXIT {r.returncode} after {s} was written: {r.stderr[-300:]!r}", flush=True)
+        inside = float(done.group(1))
         cpu = c1.ru_utime + c1.ru_stime - c0.ru_utime - c0.ru_stime
-        rows.append([i, s, inside, round(wall, 2), round(cpu, 1), max([x[0] for x in seen], default=""), max([x[1] for x in seen], default="")])
+        rows.append([i, s, inside, round(wall, 2), round(cpu, 1), max([x[0] for x in seen], default=""), max([x[1] for x in seen], default=""), r.returncode])
         print(f"PROGRESS {k}/{ROUNDS * len(SCENES)} {s} {inside} s", flush=True)
 with open(OUT / "times.csv", "w", newline="") as f:
-    csv.writer(f).writerows([["round", "scene", "rendered_s", "wall_s", "cpu_s", "gpu_peak_pct", "gpu_peak_mib"], *rows])
+    csv.writer(f).writerows([["round", "scene", "rendered_s", "wall_s", "cpu_s", "gpu_peak_pct", "gpu_peak_mib", "exit"], *rows])
 for s in SCENES:
     if (W / f"{s}.mp4").exists(): shutil.copy(W / f"{s}.mp4", OUT)

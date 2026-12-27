@@ -343,6 +343,10 @@ def main():
     if held:   # a video whose folder holds a file named .private stays off the site (the local catalogue still shows it)
         print(f"kept off the site (.private): {', '.join(sorted(held))}")
         items = [i for i in items if i["id"] not in held]
+    bad = [i for i in items if re.search(r"\b[\w-]+\.(py|md|sh)\b", i["title"])]   # mixed_beam went up titled "Narration of mixed_beam, generated from plan.md by..."
+    if bad:
+        sys.exit("publish.py: a title names a file, not the video; open the script's docstring with '<folder>: Authors, \"Title\", venue':\n"
+                 + "\n".join(f"  {i['id']}: {i['title']}" for i in bad))
     papers = catalog.papers()
     wsl_root = catalog.rr.inside(catalog.RENDER)   # the render root as the captions' aligner sees it
     accounts = {acc["id"]: acc for acc in reels.index(items, catalog.RENDER)}

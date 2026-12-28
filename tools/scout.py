@@ -1,5 +1,5 @@
 """New papers worth a video: fetches what arXiv and a few journals added, keeps those that match your words, and records each decision.
-    python tools/scout.py new <folder> [days]                   new matching papers not decided yet, one block each (default 4 days)
+    python tools/scout.py new <folder> [days]                   new matching papers not decided yet, one block each (default 10 days, as papers are often listed days after their date)
     python tools/scout.py decide <folder> <id> yes|no "why"     records the decision; a yes needs a reason of 20 letters or more
     python tools/scout.py log <folder>                          the decisions so far, newest first
 <folder> holds interests.json: {"arxiv": [categories], "issn": {journal: issn}, "need": [regex], "words": [regex], "min": 2}. A paper is
@@ -72,7 +72,7 @@ def main():
             f.write(json.dumps({"id": pid, "say": say, "why": why, "on": str(dt.date.today())}, ensure_ascii=False) + "\n")
     else:
         cfg = json.loads((folder / "interests.json").read_text(encoding="utf-8"))
-        since = dt.date.today() - dt.timedelta(days=int(sys.argv[3]) if len(sys.argv) > 3 else 4)
+        since = dt.date.today() - dt.timedelta(days=int(sys.argv[3]) if len(sys.argv) > 3 else 10)
         old, titles, failed, total, listed = {d["id"] for d in done}, set(), [], 0, 0
         jobs = [("arXiv", lambda: arxiv(cfg["arxiv"], since))] + [
             (n, lambda n=n, i=i: journal(n, i, since)) for n, i in cfg["issn"].items()]

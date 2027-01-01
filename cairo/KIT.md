@@ -7,7 +7,7 @@ Units are Manim's (frame 14.22 x 8, centre origin, y up), sizes are Manim font s
 TEAL, GREEN, YELLOW, ORANGE, RED, PURPLE, CYAN. `UP DOWN LEFT RIGHT` are vectors.
 
 A whole video: one scene file each in the video's folder; `bash tools/check.sh <video>` checks them all, `bash cairo/join.sh <video> <Scene...>` joins the rendered scenes.
-A loop for a web page (silent, 8 to 14 s, ends as it began): `bash cairo/loop.sh <scene.py> <out.webp>`. On a phone it is 390 px wide: text at least 44.
+A loop for a web page (silent, 8 to 14 s, ends as it began): `bash cairo/loop.sh <scene.py> <out.webp | out.png>`. On a phone it is 390 px wide: text at least 44.
 
 ```python
 from ckit import *

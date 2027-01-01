@@ -56,6 +56,8 @@ def run(cmd, **kw):
 def env_bin(name):
     """A program from the render root's pixi env (ffmpeg, ffprobe, python), as run() needs it named."""
     env = RENDER / ".pixi" / "envs" / "default"
+    if not env.exists() and not via_wsl():   # a render root without its own env (a test's): the usual one's
+        env = _default() / ".pixi" / "envs" / "default"
     if via_wsl():
         return inside(RENDER) + f"/.pixi/envs/default/bin/{name}"
     if os.name == "nt":

@@ -165,7 +165,8 @@ def make(vid, key, cache_dir, render_root=None):
     try:
         r = rr.run([rr.env_bin("python"), rr.inside(__file__), "--align", render_root or rr.inside(rr.RENDER), vid],
                    capture_output=True, text=True, encoding="utf-8", timeout=1200)
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired) as e:
+        sys.stderr.write(f"captions: {vid}: no subtitles made: {e}\n")
         return None
     if r.returncode != 0 or not r.stdout.startswith("WEBVTT"):
         sys.stderr.write(f"captions: {vid}: {r.stderr.strip()[-300:]}\n")

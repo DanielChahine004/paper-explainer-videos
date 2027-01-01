@@ -191,7 +191,7 @@ def narrate(render, name, scene):
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("site")
-    root, web, render = tmp / "project", tmp / "web", tmp / "render"
+    root, web, render = tmp / "project", tmp / "web", tmp / "slab_render"
     root.mkdir()
     web.mkdir()
     video(root, render, "alpha", "How alpha works", 0.0)
@@ -378,8 +378,7 @@ def test_notes_loop_comment_pull_resolve_reply(browser, site):
     pub = json.loads(get(site, "notes.json").read())["beta"]
     assert pub[0]["status"] == "done" and pub[0]["resolution"] == "moved the label inside the bar"
 
-    pg.reload()
-    pg.locator(".card", has_text="Why beta matters").first.click()
+    pg.reload()                                       # the address bar holds the video's own link, so it opens again
     pg.locator("#ntog").click()
     assert wait_for(pg, lambda: "Resolved (1)" in pg.locator("#nlist").inner_text())
     assert not pg.errors
@@ -462,10 +461,30 @@ def test_captions_chapters_speed_and_paper(browser, site):
     pg.set_viewport_size({"width": 812, "height": 375})                         # turned sideways: back on the video
     assert wait_for(pg, lambda: v.evaluate("(v) => v.textTracks[0].mode") == "showing")
     assert not pg.locator("#capline").is_visible()
-    pg.reload()                                                                # speed and captions are remembered
+    pg.goto(site["url"])                                                            # speed and captions are remembered
     pg.locator(".card").first.wait_for(timeout=30000)
     pg.locator("section").nth(1).locator(".card", has_text="Why beta matters").click()
     assert wait_for(pg, lambda: v.evaluate("(v) => v.readyState") >= 1)
     assert pg.locator("#spd").inner_text() == "1.25×" and wait_for(pg, lambda: v.evaluate("(v) => v.playbackRate") == 1.25)
     assert not pg.locator("#cc").is_visible() and not pg.locator("#paper").is_visible()   # beta: no captions, no paper
     assert not pg.errors
+
+
+def test_an_upright_video_gets_the_full_height(browser, site):
+    """A 9:16 video is shown taller than wide in the reels and in the player; a widescreen one keeps its 16:9 stage."""
+    d = site["root"] / "beta"
+    for f in (d / "beta_explainer_narrated.mp4", d / "beta_explainer_small.mp4"):
+        ffmpeg("-f", "lavfi", "-i", "testsrc2=size=360x640:rate=25:duration=20", "-f", "lavfi", "-i", "sine=duration=20", "-c:v", "libx264",
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-movflags", "+faststart", catalog.wsl_path(f))
+    publish(site)
+    ratio = "(e) => e.getBoundingClientRect().height / e.getBoundingClientRect().width"
+    for vid, low, high in (("beta", 1.5, 2.5), ("alpha", 0.55, 0.57)):
+        pg = open_page(browser, phone=True)
+        pg.goto(site["url"] + f"reels.html#/@{vid}")
+        pg.locator("#pres .tile").first.click(timeout=30000)
+        assert wait_for(pg, lambda: low < pg.locator(".slide .stage").first.evaluate(ratio) < high), vid
+        pg = open_page(browser, phone=True)
+        pg.goto(site["url"] + f"#v={vid}")
+        assert wait_for(pg, lambda: pg.evaluate("document.getElementById('vid').videoHeight > 0")), vid
+        assert wait_for(pg, lambda: low < pg.locator("#vid").evaluate(ratio) < high), vid
+        assert not pg.errors

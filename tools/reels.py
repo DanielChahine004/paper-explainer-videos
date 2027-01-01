@@ -274,6 +274,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.45);transform:scale(1.1)}
 .stage{position:absolute;left:0;right:0;top:max(80px,calc(42% - 28vw));aspect-ratio:16/9}
+.slide.tall .stage{top:0;bottom:0;aspect-ratio:auto}   /* an upright video fills the screen */
 /* the picture never takes a touch: taps and holds go through to .tap (the rewind video sits above .tap, and a phone's
    own long-press menu on a video offers to download it) */
 .stage{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -473,7 +474,8 @@ function stopHold(s){if(!s.classList.contains('fast')&&!s.classList.contains('re
   holdPaused?V.pause():V.play().catch(()=>{})}
 // posters only for the reel on screen and its neighbours: a phone opens few connections to the server, and a
 // screenful of poster requests would hold up the video itself
-function hydrate(s){if(s&&!s._h){s._h=1;s.querySelector('.bg').style.backgroundImage=`url('${s._r.thumb}')`;s.querySelector('.stage img').src=s._r.thumb}}
+function hydrate(s){if(s&&!s._h){s._h=1;s.querySelector('.bg').style.backgroundImage=`url('${s._r.thumb}')`;const p=s.querySelector('.stage img');
+  p.onload=()=>s.classList.toggle('tall',p.naturalHeight>p.naturalWidth);p.src=s._r.thumb}}
 function toggle(s){if(V.paused){userPaused=false;s.classList.remove('blocked');V.play().catch(()=>{})}else{userPaused=true;V.pause()}
   s.classList.toggle('paused',userPaused)}
 // start the reel: muted autoplay is allowed everywhere; if even that is refused, show the play button and wait for a tap

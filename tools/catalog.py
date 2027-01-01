@@ -418,7 +418,7 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;cursor:pointer;user-select:
 .nb{position:absolute;right:8px;top:8px;background:#e05d5d;color:#fff;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600}
 @media (max-width:700px){#pbar{gap:6px;padding:8px 10px}#pbar button,#pbar select,#pbar a{padding:6px 9px;font-size:14px}
   #back{order:-2}#ptitle{order:-1;flex-basis:calc(100% - 90px)}#pbar select{max-width:150px}#pbody{flex-direction:column}
-  #pbody video{flex:0 0 auto;aspect-ratio:16/9;height:auto;margin:auto 0}#pbody.under video{margin-bottom:0}#pbody.under #capline{margin-bottom:auto}#notes,#srcs{width:100%;max-height:45vh;border-left:0;border-top:1px solid #262a33}}
+  #pbody video{flex:0 0 auto;aspect-ratio:16/9;height:auto;margin:auto 0}#pbody.tall video{flex:1 1 0;min-height:0;aspect-ratio:auto}#pbody.under video{margin-bottom:0}#pbody.under #capline{margin-bottom:auto}#notes,#srcs{width:100%;max-height:45vh;border-left:0;border-top:1px solid #262a33}}
 </style></head><body>
 <header><h1>Explainers</h1><span id="count"></span><a id="reels" href="/reels">Reels &rsaquo;</a><input id="q" placeholder="Search" aria-label="Search"></header>
 <main id="grid"></main>
@@ -428,7 +428,7 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;cursor:pointer;user-select:
 <a id="paper" target="_blank" rel="noopener">Paper &#8599;</a>
 <button id="sbtn" title="Where the narration's facts come from in the paper (lit while one is being said)">Sources</button>
 <button id="share" title="Share a link that opens this video">Share</button><button id="nbtn" title="Note at this moment (n)">Note</button><button id="ntog">Notes</button></div>
-<div id="pbody"><video id="vid" controls playsinline preload="metadata"></video><div id="capline" aria-live="off"></div>
+<div id="pbody"><video id="vid" controls playsinline preload="metadata" onloadedmetadata="this.parentNode.classList.toggle('tall',this.videoHeight>this.videoWidth)"></video><div id="capline" aria-live="off"></div>
 <div id="notes"><div class="hd"><b>Feedback</b><button id="nclose">Hide</button></div><div id="nlist"></div>
 <div id="nform"><div class="row"><span id="nat"></span></div>
 <textarea id="ntext" placeholder="What should change here? (Enter saves, Shift+Enter for a new line)"></textarea>

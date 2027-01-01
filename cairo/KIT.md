@@ -98,7 +98,7 @@ The next block starts when this one's audio ends. `s.cue("b")` is a cue's time i
 face or image over a label (a panel drawn under a label and holding all of it is fine); `gap` a label within 0.08 of
 another label or of a closed outline (Surround excepted); `size` text below 24; `runon` two labels of one
 colour so near on one line that they read as one; `sum` a false sum (`12 / 3 = 3.999`), whole or in pieces; `overrun` an animation runs into the
-next narration block (or past the end); `cue` no such bookmark. Silence with `ok(obj, "rule")`.
+next narration block (or past the end); `cue` no such bookmark; `unused` a `Live` built in the scene file and never shown. Silence with `ok(obj, "rule")`.
 Not checked: shapes over shapes, a colour that cannot be seen, one symbol set in two styles.
 
 ## Habits

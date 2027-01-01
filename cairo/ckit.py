@@ -29,7 +29,7 @@ MIN_PHONE_PX = 11.0  # with CKIT_PHONE_WIDTH (loop.sh sets it): least font size,
 UP, DOWN, LEFT, RIGHT, ORIGIN = (np.array(v, float) for v in ((0, 1), (0, -1), (-1, 0), (1, 0), (0, 0)))
 WHITE, BLACK, GREY, YELLOW, RED, ORANGE, GREEN, BLUE, TEAL, PURPLE, CYAN = (
     "#ffffff", "#000000", "#9a9a9a", "#ffd84d", "#ff5c5c", "#f08a4b", "#3fb27f", "#4c8fe0", "#2ec4b6", "#b18cf0", "#00ffff")
-Rule = Literal["frame", "overlap", "crossing", "size", "overrun", "cue", "cover", "gap", "runon", "sum"]
+Rule = Literal["frame", "overlap", "crossing", "size", "overrun", "cue", "cover", "gap", "runon", "sum", "unused"]
 MIN_GAP = 0.08       # between a label and a box or another label
 LIGHT = np.array([-0.3, 0.7, 0.65]) / np.linalg.norm([-0.3, 0.7, 0.65])     # towards the light, in camera axes
 NOW: list = [None]   # the time of the frame being built; None at build time (= after everything registered)
@@ -1006,11 +1006,16 @@ def morph(a, b, dur=1.0):
 
 
 # ---------------------------------------------------------------- live objects, plots, 3D
+LIVES: list = []          # (Live, the file that made it), since the last Scene: check() finds the ones never shown
+
+
 class Live(Obj):
     """fn() -> an object (or a list), built anew each frame: curves and labels that follow Values."""
     def __init__(self, fn, name=None, **kw):
         super().__init__(name=name, **kw)
         self.fn = fn
+        at = sys._getframe(1)
+        LIVES.append((self, at.f_code.co_filename, at.f_lineno))
 
     def made(self):
         o = self.fn()
@@ -1480,6 +1485,8 @@ class Scene:
     An upright phone video: width=1080, height=1920 (x +-4, y +-7.11)."""
     def __init__(self, voice=None, cues=None, duration=None, bg="#0f1117", height=1080, width=1920):
         global FH, PXH, FW, PXW
+        self.file = sys._getframe(1).f_code.co_filename
+        LIVES.clear()
         if height % 2 or width % 2:
             raise ValueError(f"frame {width} x {height} px: both must be even (H.264)")
         FW, PXW = (width / PPU, width) if width != 1920 else (14.222222, 1920)
@@ -1606,6 +1613,9 @@ class Scene:
         def add(rule, obj, t, message, other=""):
             if rule not in obj.silenced:
                 found.setdefault((rule, obj.name, other), Finding(rule, obj.name, t, message))
+        for live, file, line in LIVES:            # a shared file may hold some that only another scene shows
+            if file == self.file and not (live.host or live) in self.objs:
+                add("unused", live, 0.0, f"the Live made on line {line} is never shown: s.add() it or animate it", str(line))
         for k, (t0, t1, objs, block) in enumerate(self.log):
             if not objs:
                 continue

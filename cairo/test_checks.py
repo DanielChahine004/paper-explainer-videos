@@ -242,6 +242,15 @@ class Faults(unittest.TestCase):
         self.assertEqual({x.rule for x in up.check()}, {"frame"})
         self.assertEqual(Scene(duration=1).frame(0).shape, (1080, 1920, 4))
 
+    def test_live_never_shown(self):
+        """A Live that is built but never added is invisible in the film (2 Jan 2027: a reel's rays and map); one shown passes."""
+        s = Scene(duration=1)
+        shown, lost = Live(lambda: Dot((0, 0))), Live(lambda: Dot((1, 0)))
+        s.add(shown)
+        self.assertEqual([(x.rule, x.name) for x in s.check()], [("unused", lost.name)])
+        s.add(lost)
+        self.assertEqual(s.check(), [])
+
     def test_exit_code(self):
         src = "from ckit import *\ns = Scene(duration=1)\ns.add(Text('x', size=8))\ns.main()\n"
         p = subprocess.run([sys.executable, "-c", src, "check"], capture_output=True, text=True,

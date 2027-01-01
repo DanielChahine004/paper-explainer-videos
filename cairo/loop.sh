@@ -19,7 +19,7 @@ def px(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f
 share = (abs(px(sys.argv[1]) - px(sys.argv[2])) > 24).mean()
 sys.exit(f"loop.sh: the last frame differs from the first in {share:.1%} of the picture: end where the scene began" if share > 0.004 else 0)' "$T/a.png" "$T/b.png"
 case "$OUT" in
-*.avif) ff ffmpeg -nostdin -v error -y -i "$T/loop.mp4" -an -vf "scale=$W:-2:flags=lanczos" -c:v libsvtav1 -preset 5 -crf 26 -pix_fmt yuv420p -svtav1-params "lp=${JOB_THREADS:-6}" -loop 0 -f avif "$OUT" 2> "$T/av1.log" || { cat "$T/av1.log" >&2; exit 1; } ;;
+*.avif) ff ffmpeg -nostdin -v error -y -i "$T/loop.mp4" -an -vf "scale=$W:-2:flags=lanczos" -c:v libsvtav1 -preset 5 -crf 26 -pix_fmt yuv420p -svtav1-params "lp=2:lookahead=20" -loop 0 -f avif "$OUT" 2> "$T/av1.log" || { cat "$T/av1.log" >&2; exit 1; } ;;
 *.webp) ff ffmpeg -nostdin -v error -y -i "$T/loop.mp4" -an -vf "fps=25,scale=$W:-2:flags=lanczos" -c:v libwebp_anim -q:v 92 -loop 0 "$OUT" ;;
 *.png) ff ffmpeg -nostdin -v error -y -i "$T/loop.mp4" -an -vf "fps=15,scale=$W:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -f apng -plays 0 -pred mixed "$OUT" ;;
 esac

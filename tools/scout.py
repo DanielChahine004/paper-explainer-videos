@@ -22,21 +22,42 @@ def get(url):
     raise RuntimeError(f"{url.split('?')[0]}: {err}")
 
 
+PAGE = 500
+
+
+def pages(page, pause):
+    """Every item of a paged source: page(start) -> (items, how many there are in all). Fewer than promised is an error, never a short list."""
+    got, total = page(0)
+    while len(got) < total:
+        time.sleep(pause)
+        more, total = page(len(got))
+        if not more:
+            raise RuntimeError(f"only {len(got)} of {total} papers came back")
+        got += more
+    return got
+
+
 def arxiv(cats, since):
+    """The papers submitted to these arXiv categories since a date, newest first."""
     q = "(" + " OR ".join("cat:" + c for c in cats) + f") AND submittedDate:[{since:%Y%m%d}0000 TO {dt.date.today():%Y%m%d}2359]"
-    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode(
-        {"search_query": q, "sortBy": "submittedDate", "sortOrder": "descending", "max_results": 500})
+    def page(start):
+        d = ET.fromstring(get("https://export.arxiv.org/api/query?" + urllib.parse.urlencode(
+            {"search_query": q, "sortBy": "submittedDate", "sortOrder": "descending", "start": start, "max_results": PAGE})))
+        return d.findall("a:entry", NS), int(d.find("{http://a9.com/-/spec/opensearch/1.1/}totalResults").text)
     t = lambda e, n: " ".join((e.find("a:" + n, NS).text or "").split())
-    for e in ET.fromstring(get(url)).findall("a:entry", NS):
+    for e in pages(page, 3):       # arXiv asks for 3 s between calls
         i = re.sub(r"v\d+$", "", t(e, "id").split("/abs/")[1])
         yield {"id": "arXiv:" + i, "date": t(e, "published")[:10], "title": t(e, "title"), "abstract": t(e, "summary"),
                "where": "arXiv", "url": "https://arxiv.org/abs/" + i}
 
 
 def journal(name, issn, since):
-    url = f"https://api.crossref.org/journals/{issn}/works?" + urllib.parse.urlencode(
-        {"filter": f"from-created-date:{since},type:journal-article", "rows": 200, "select": "DOI,title,abstract,created"})
-    for w in json.loads(get(url))["message"]["items"]:
+    def page(start):
+        m = json.loads(get(f"https://api.crossref.org/journals/{issn}/works?" + urllib.parse.urlencode(
+            {"filter": f"from-created-date:{since},type:journal-article", "rows": PAGE, "offset": start, "sort": "created",
+             "select": "DOI,title,abstract,created"})))["message"]
+        return m["items"], m["total-results"]
+    for w in pages(page, 1):
         clean = lambda s: " ".join(re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(s))).split())
         yield {"id": "doi:" + w["DOI"].lower(), "date": w["created"]["date-time"][:10], "title": clean((w.get("title") or [""])[0]),
                "abstract": clean(w.get("abstract", "")), "where": name, "url": "https://doi.org/" + w["DOI"]}

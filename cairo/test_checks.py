@@ -232,6 +232,16 @@ class Faults(unittest.TestCase):
         self.assertEqual({x.rule for x in plain.check()}, {"frame"})
         self.assertEqual(plain.frame(0).shape, (1080, 1920, 4))
 
+    def test_upright_frame(self):
+        """1080 x 1920 at 135 px per unit is 8 x 14.2 units: x = 5 is outside it, y = 6.5 inside; the next scene is 1920 wide again."""
+        up = Scene(duration=1, width=1080, height=1920)
+        up.add(Text("top").move_to((0, 6.5)))
+        self.assertEqual(up.check(), [])
+        self.assertEqual(up.frame(0).shape, (1920, 1080, 4))
+        up.add(Text("side").move_to((5, 0)))
+        self.assertEqual({x.rule for x in up.check()}, {"frame"})
+        self.assertEqual(Scene(duration=1).frame(0).shape, (1080, 1920, 4))
+
     def test_exit_code(self):
         src = "from ckit import *\ns = Scene(duration=1)\ns.add(Text('x', size=8))\ns.main()\n"
         p = subprocess.run([sys.executable, "-c", src, "check"], capture_output=True, text=True,

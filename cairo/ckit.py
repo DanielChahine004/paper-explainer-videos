@@ -1476,11 +1476,13 @@ def _appear(obj, t):
 class Scene:
     """voice: a voiceovers folder (or a name under voice/ beside this file) for narrated scenes; cues={name: s}
     for a silent one. duration: total length (default: end of the last block or animation).
-    height: frame height in px, 1920 wide; a taller one keeps the scale, so y reaches +-height / 270."""
-    def __init__(self, voice=None, cues=None, duration=None, bg="#0f1117", height=1080):
-        global FH, PXH
-        if height % 2:
-            raise ValueError(f"frame height {height} px must be even (H.264)")
+    height, width: frame in px; the scale stays 135 px a unit, so y reaches +-height / 270 and x +-width / 270.
+    An upright phone video: width=1080, height=1920 (x +-4, y +-7.11)."""
+    def __init__(self, voice=None, cues=None, duration=None, bg="#0f1117", height=1080, width=1920):
+        global FH, PXH, FW, PXW
+        if height % 2 or width % 2:
+            raise ValueError(f"frame {width} x {height} px: both must be even (H.264)")
+        FW, PXW = (width / PPU, width) if width != 1920 else (14.222222, 1920)
         FH, PXH = height / PPU, height        # the scale PPU stays: only the frame grows
         self.cues, self.bg, self.fixed = dict(cues or {}), rgb(bg), duration
         self.objs: list = []

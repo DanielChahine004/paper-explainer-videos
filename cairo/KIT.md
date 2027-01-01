@@ -8,6 +8,7 @@ TEAL, GREEN, YELLOW, ORANGE, RED, PURPLE, CYAN. `UP DOWN LEFT RIGHT` are vectors
 
 A whole video: one scene file each in the video's folder; `bash tools/check.sh <video>` checks them all, `bash cairo/join.sh <video> <Scene...>` joins the rendered scenes.
 A loop for a web page (silent, up to about 30 s, ends as it began): `bash cairo/loop.sh <scene.py> <out.avif>` (60 frames a second; also .webp, .png). On a phone page it is 354 px wide: text at least 60 (loop.sh refuses less); `Scene(height=1440)` gives a taller frame (y +-5.33).
+An upright phone video: `Scene(voice=..., width=1080, height=1920)` (x +-4, y +-7.11), text at least 40.
 
 ```python
 from ckit import *

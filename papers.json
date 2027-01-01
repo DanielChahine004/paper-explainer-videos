@@ -50,5 +50,6 @@
   "rib_pet_dose": {"cite": "Hamato et al. · Nucl Instrum Methods A 2024", "url": "https://doi.org/10.1016/j.nima.2024.169643"},
   "cion_pet_physics": {"cite": "Kraan · Front Oncol 2015, with Rutherford et al. 2022 and Hamato et al. 2024", "url": "https://doi.org/10.3389/fonc.2015.00150"},
   "segmento": {"cite": "Wong et al. · arXiv 2026", "url": "https://arxiv.org/abs/2612.18696"},
-  "mixed_beam": {"cite": "Volz, Hetzel et al. · arXiv 2026", "url": "https://arxiv.org/abs/2603.12975"}
+  "mixed_beam": {"cite": "Volz, Hetzel et al. · arXiv 2026", "url": "https://arxiv.org/abs/2603.12975"},
+  "optiflow": {"cite": "Bae et al. · IEEE NSS/MIC 2025", "url": "https://doi.org/10.1109/NSS/MIC/RTSD57106.2025.11287589"}
 }

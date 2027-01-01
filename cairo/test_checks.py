@@ -1,5 +1,6 @@
 """python test_checks.py : one planted fault per check rule, a clean scene, and a few analytic facts of the kit."""
 import json, os, subprocess, sys, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 import numpy as np
 from ckit import *
@@ -209,6 +210,27 @@ class Faults(unittest.TestCase):
         m = Math("a{{q|x}}b", 72)                            # the neighbours sit closer to the box than MIN_GAP
         s.add(m, Surround(m.part("q"), buff=0.03))
         self.assertEqual(s.check(), [])
+
+    def test_phone_width_floor(self):
+        """A loop shown 354 px wide: 44 pt is 44*354/1920 = 8.1 px (refused), 60 pt is 11.06 px (allowed)."""
+        s = Scene(duration=1)
+        s.add(Text("small words", size=44), Text("large words", size=60).move_to((0, -2)))
+        self.assertEqual(s.check(), [])
+        with mock.patch.dict(os.environ, {"CKIT_PHONE_WIDTH": "354"}):
+            f = s.check()
+        self.assertEqual([(x.rule, "small words" in x.name) for x in f], [("size", True)])
+        self.assertIn("8.1 px at 354 px wide", f[0].message)
+
+    def test_taller_frame(self):
+        """1440 px at 135 px per unit is 10.67 units, so y = 5 is inside it and outside the default 8."""
+        tall = Scene(duration=1, height=1440)
+        tall.add(Text("high up").move_to((0, 5)))
+        self.assertEqual(tall.check(), [])
+        self.assertEqual(tall.frame(0).shape, (1440, 1920, 4))
+        plain = Scene(duration=1)
+        plain.add(Text("high up").move_to((0, 5)))
+        self.assertEqual({x.rule for x in plain.check()}, {"frame"})
+        self.assertEqual(plain.frame(0).shape, (1080, 1920, 4))
 
     def test_exit_code(self):
         src = "from ckit import *\ns = Scene(duration=1)\ns.add(Text('x', size=8))\ns.main()\n"

@@ -25,6 +25,7 @@ import typst
 FW, FH, PXW, PXH, FPS = 14.222222, 8.0, 1920, 1080, 60
 PPU = PXH / FH
 MIN_SIZE = 24.0      # font_size floor (DESIGN.md): capitals about 23 px tall
+MIN_PHONE_PX = 11.0  # with CKIT_PHONE_WIDTH (loop.sh sets it): least font size, in px, at that display width
 UP, DOWN, LEFT, RIGHT, ORIGIN = (np.array(v, float) for v in ((0, 1), (0, -1), (-1, 0), (1, 0), (0, 0)))
 WHITE, BLACK, GREY, YELLOW, RED, ORANGE, GREEN, BLUE, TEAL, PURPLE, CYAN = (
     "#ffffff", "#000000", "#9a9a9a", "#ffd84d", "#ff5c5c", "#f08a4b", "#3fb27f", "#4c8fe0", "#2ec4b6", "#b18cf0", "#00ffff")
@@ -1474,8 +1475,13 @@ def _appear(obj, t):
 
 class Scene:
     """voice: a voiceovers folder (or a name under voice/ beside this file) for narrated scenes; cues={name: s}
-    for a silent one. duration: total length (default: end of the last block or animation)."""
-    def __init__(self, voice=None, cues=None, duration=None, bg="#0f1117"):
+    for a silent one. duration: total length (default: end of the last block or animation).
+    height: frame height in px, 1920 wide; a taller one keeps the scale, so y reaches +-height / 270."""
+    def __init__(self, voice=None, cues=None, duration=None, bg="#0f1117", height=1080):
+        global FH, PXH
+        if height % 2:
+            raise ValueError(f"frame height {height} px must be even (H.264)")
+        FH, PXH = height / PPU, height        # the scale PPU stays: only the frame grows
         self.cues, self.bg, self.fixed = dict(cues or {}), rgb(bg), duration
         self.objs: list = []
         self.blocks: list = []
@@ -1635,8 +1641,11 @@ class Scene:
             if p.text is not None and p.kind == "fill" and not p.morph:
                 glyphs.append((p, b))
                 at.append(order)
-                if p.size < MIN_SIZE - 0.01:
-                    add("size", p.text, t, f"size {p.size:.0f} is below {MIN_SIZE:.0f}")
+                phone = float(os.environ.get("CKIT_PHONE_WIDTH", 0))
+                if p.size < MIN_SIZE - 0.01 or phone and p.size * phone / PXW < MIN_PHONE_PX:
+                    add("size", p.text, t, f"size {p.size:.0f} is below {MIN_SIZE:.0f}" if p.size < MIN_SIZE - 0.01 else
+                        f"size {p.size:.0f} is {p.size * phone / PXW:.1f} px at {phone:.0f} px wide, under "
+                        f"{MIN_PHONE_PX:.0f} px: use {math.ceil(MIN_PHONE_PX * PXW / phone)} or more")
                     if "size" in o.silenced:
                         continue
             elif p.text is None and not p.morph and (p.kind == "stroke" or getattr(p.owner, "is_head", False)):

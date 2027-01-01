@@ -1,14 +1,14 @@
 #!/bin/bash
 # bash cairo/loop.sh <scene.py> <out.webp | out.png> [width, default 960, png 780]: a silent Cairo scene as an animated picture that repeats,
 # for a web page. png (animated, 64 colours, 15 frames a second) goes where only PNG is taken, such as study-kit's overview pages.
-# The scene is checked first. The last frame must match the first, so that the loop has no jump; over 4 MB is an error.
+# The scene is checked first, with text under 11 px at 354 px wide (60 pt) refused. The last frame must match the first, so that the loop has no jump; over 4 MB is an error.
 set -euo pipefail
 H=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -ge 2 ] || { sed -n 2,4p "$0" >&2; exit 2; }
 S=$1; OUT=$2; T=$(mktemp -d)
 case "$OUT" in *.webp) W=${3:-960} ;; *.png) W=${3:-780} ;; *) echo "loop.sh: $OUT must end in .webp or .png" >&2; exit 2 ;; esac
 ff() { pixi run --manifest-path "$H/pixi.toml" -e cairo "$@"; }
-bash "$H/cairo/run.sh" "$S" check
+CKIT_PHONE_WIDTH=354 bash "$H/cairo/run.sh" "$S" check     # no text under 11 px on a phone page
 bash "$H/cairo/run.sh" "$S" render "$T/loop.mp4"
 ff ffmpeg -nostdin -v error -y -i "$T/loop.mp4" -frames:v 1 "$T/a.png"
 ff ffmpeg -nostdin -v error -y -sseof -0.2 -i "$T/loop.mp4" -update 1 "$T/b.png"

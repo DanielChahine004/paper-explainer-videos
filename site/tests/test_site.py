@@ -517,6 +517,7 @@ def test_shelved_home_topic_and_ticks(browser, site, shelves):
     assert pg.locator("#ptitle").inner_text() == "Beta, plainly"
     assert wait_for(pg, lambda: pg.locator("#vid").evaluate("(v) => v.readyState >= 1"))
     pg.locator("#vid").evaluate("(v) => { v.currentTime = 8; }")
+    assert pg.locator("#nform .row").first.evaluate("(r) => getComputedStyle(r).paddingTop") == "0px"   # the lists' row style stays out of the note form
     pg.locator("#back").click()
     assert wait_for(pg, lambda: pg.locator("#player.on").count() == 0) and pg.locator(".view h1").inner_text() == "First things"
     assert pg.locator(".row .bar").count() == 1                                              # left half-way

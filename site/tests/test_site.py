@@ -548,3 +548,17 @@ def test_a_video_on_no_topic_stops_the_publish(site, shelves):
     with pytest.raises(AssertionError, match="on no topic.*alpha"):
         publish(site)
     shelves.write_text(good)
+
+
+@pytest.mark.parametrize("width", [320, 360, 390, 430])
+def test_player_buttons_are_one_row_on_a_phone(browser, site, width):
+    """2 Jan 2027: "Notes" wrapped alone onto a third line. Every button shares one line, inside the screen, text uncut."""
+    pg = browser.new_context(viewport={"width": width, "height": 844}).new_page()
+    pg.goto(site["url"] + "#v=alpha")
+    assert wait_for(pg, lambda: pg.locator("#player.on").count() == 1 and pg.locator("#sbtn").count() == 1)
+    pg.evaluate("for (const b of document.querySelectorAll('#ptools>*')) b.style.display = b.id === 'nbtn' ? '' : 'block'")    # the fullest case
+    pg.evaluate("document.getElementById('ntog').textContent = 'Notes (3)'")
+    b = pg.evaluate("[...document.querySelectorAll('#ptools>*')].filter(e => e.offsetWidth).map(e => [e.offsetTop, e.getBoundingClientRect().right, e.scrollWidth - e.clientWidth])")
+    assert len(b) == 7 and len({x[0] for x in b}) == 1 and max(x[1] for x in b) <= width and max(x[2] for x in b) <= 0, b
+    pg.locator("#ntog").click()
+    pg.locator("#nadd").wait_for(state="visible")

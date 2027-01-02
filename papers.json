@@ -52,5 +52,6 @@
   "segmento": {"cite": "Wong et al. · arXiv 2026", "url": "https://arxiv.org/abs/2612.18696"},
   "mixed_beam": {"cite": "Volz, Hetzel et al. · arXiv 2026", "url": "https://arxiv.org/abs/2603.12975"},
   "optiflow": {"cite": "Bae et al. · IEEE NSS/MIC 2025", "url": "https://doi.org/10.1109/NSS/MIC/RTSD57106.2025.11287589"},
-  "adjoint_light": {"cite": "Pepa et al. · arXiv 2026", "url": "https://arxiv.org/abs/2611.30580"}
+  "adjoint_light": {"cite": "Pepa et al. · arXiv 2026", "url": "https://arxiv.org/abs/2611.30580"},
+  "gate_light": {"cite": "Naunheim et al. · arXiv 2026", "url": "https://arxiv.org/abs/2612.07884"}
 }

@@ -15,6 +15,7 @@ pip = "*"
 
 [pypi-dependencies]
 kokoro = ">=0.9.4"
+torch = "<2.15"   # 2.16 has no torch.jit.script, which kokoro's model code calls: the voice dies at its first line
 soundfile = "*"
 misaki = { version = "*", extras = ["en"] }
 # misaki's English needs spaCy's small model and pip-installs it on first use; two voice workers doing that at once

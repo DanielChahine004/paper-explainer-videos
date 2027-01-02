@@ -1,8 +1,9 @@
 #!/bin/bash
 # bash cairo/voice.sh <video> [Scene ...]: checks plan.md, writes <video>_vo.py from it when that is missing or older,
 # lints the words, voices them into $RENDER_ROOT/<video> and prints each sentence the speech check heard wrong.
+# VOICE_ON=<script>: `<script> <repo> <work folder> <video>_vo.py <Scene ...>` voices in place of this machine.
 set -euo pipefail
-[ $# -ge 1 ] || { sed -n 2,3p "$0" >&2; exit 2; }
+[ $# -ge 1 ] || { sed -n 2,4p "$0" >&2; exit 2; }
 source "$(dirname "$0")/common.sh"
 cairo_video "$1"; shift
 tool() { pixi run --manifest-path "$H/pixi.toml" python "$H/tools/$@"; }
@@ -26,6 +27,7 @@ tool vlint check -q "$W/w_words.py" || fail "the words have errors (above)"
 
 # the narrator a video is pinned to (render.sh: export TTS=...)
 if [ -f "$D/render.sh" ]; then eval "$(grep -E '^export TTS=' "$D/render.sh" | tr -d '\r' || true)"; fi
+if [ -n "${VOICE_ON:-}" ]; then "$VOICE_ON" "$H" "$W" "${V}_vo.py" $S < /dev/null || fail "$VOICE_ON failed"; exit 0; fi
 ensure_kokoro
 cd "$W"
 VOICE_WORKERS=${VOICE_WORKERS:-$(voice_workers)} tool voice_prepass.py "${V}_vo.py" $S

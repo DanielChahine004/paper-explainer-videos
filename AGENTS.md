@@ -35,7 +35,7 @@ own videos; see the README, "Your own videos"). Every tool finds a video by name
    per writer and `python tools/writers.py merge <video>` splices them back.
 5. **Check and render** (in bash: Linux, macOS or Git Bash on Windows; through the `.sh` files, never manim directly):
    - `bash tools/check.sh <video>`: static checks, then every scene in skip mode (~25 s).
-   - `bash cairo/voice.sh <video>` voices the plan, `bash cairo/render.sh <video>` renders what changed and joins it.
+   - `bash cairo/voice.sh <video>` voices the plan, `bash cairo/render.sh <video>` renders what changed and joins it. `VOICE_ON` and `RENDER_ON` name a script that does it on another machine.
    - `bash cairo/look.sh <video> <Scene> cues` (or `strip`): a scene's frames at every cue, or at every step.
    - Manim videos: `QUALITY=-ql bash tools/run_v.sh <video>` to draft, `QUALITY=-qh` for the final.
    - `bash tools/watch.sh <video>`: the finished video sampled where the picture changes.

@@ -54,6 +54,12 @@ mv "$RENDER_ROOT/demo_v/m_Two/voiceovers/cache.json" "$T/cache.two"
 run bash "$H/cairo/render.sh" "$D" Two
 ok "a scene with no voice is an error" '[ $rc != 0 ] && grep -q "voice.sh" "$T/out"'
 
+printf '#!/bin/sh\nshift; echo "$*" > "$LOG.voice"\n' > "$T/voice"; printf '#!/bin/sh\nexit 3\n' > "$T/novoice"; chmod +x "$T/voice" "$T/novoice"
+run env VOICE_ON="$T/voice" bash "$H/cairo/voice.sh" "$D" Two
+ok "voices through VOICE_ON" '[ $rc = 0 ] && [ "$(cat "$LOG.voice")" = "$RENDER_ROOT/demo_v demo_v_vo.py Two" ]'
+run env VOICE_ON="$T/novoice" bash "$H/cairo/voice.sh" "$D" Two
+ok "a voice script that fails is an error" '[ $rc != 0 ] && grep -q "novoice failed" "$T/out"'
+
 run pixi run --manifest-path "$H/pixi.toml" -e cairo python "$H/tools/planvo.py" "$D" vo
 cp "$T/out" "$D/demo_v_vo.py"
 run pixi run --manifest-path "$H/pixi.toml" -e cairo python -c 'import sys, pathlib; sys.path.insert(0, sys.argv[1]); import catalog; print(catalog.title(pathlib.Path(sys.argv[2])))' "$H/tools" "$D"

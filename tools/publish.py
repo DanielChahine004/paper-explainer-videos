@@ -317,6 +317,7 @@ def main():
         reels.CACHE = root / ".catalog" / "reels"
         catalog.PLAYLISTS = root / "playlists.json"
         catalog.PAPERS = root / "papers.json"
+        catalog.SHELVES = root / "shelves.json"
     if a.render:
         catalog.RENDER = Path(a.render)
         catalog.rr.set_root(a.render)
@@ -347,6 +348,10 @@ def main():
     if bad:
         sys.exit("publish.py: a title names a file, not the video; open the script's docstring with '<folder>: Authors, \"Title\", venue':\n"
                  + "\n".join(f"  {i['id']}: {i['title']}" for i in bad))
+    placed = catalog.plain_titles()
+    loose = [i["id"] for i in items if placed and i["id"] not in placed]
+    if loose:
+        sys.exit(f"publish.py: on no topic of {catalog.SHELVES}: {', '.join(loose)}. Add each there with a plain title")
     papers = catalog.papers()
     wsl_root = catalog.rr.inside(catalog.RENDER)   # the render root as the captions' aligner sees it
     accounts = {acc["id"]: acc for acc in reels.index(items, catalog.RENDER)}
@@ -357,7 +362,7 @@ def main():
         small = catalog.vf.folder(vid, root) / item["small"].rsplit("/", 1)[1] if item["small"] else None
         h = sha(full, hashes)[:12]
         names = {"src": f"{h}.mp4", "thumb": f"{h}.jpg", "small": f"{sha(small, hashes)[:12]}-s.mp4" if small else None}
-        e = {"id": vid, "title": item["title"], "dur": round(item["dur"], 1), "v": h, "size": full.stat().st_size,
+        e = {"id": vid, "title": item["title"], "plain": item["plain"], "dur": round(item["dur"], 1), "v": h, "size": full.stat().st_size,
              **{k: dest.url(vid, n) if n else None for k, n in names.items()}}
         p = before.get(vid, {})
         e["issue"] = p.get("issue")

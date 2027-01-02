@@ -488,3 +488,62 @@ def test_an_upright_video_gets_the_full_height(browser, site):
         assert wait_for(pg, lambda: pg.evaluate("document.getElementById('vid').videoHeight > 0")), vid
         assert wait_for(pg, lambda: low < pg.locator("#vid").evaluate(ratio) < high), vid
         assert not pg.errors
+
+
+@pytest.fixture
+def shelves(site):
+    """The pair sorted onto topics, beta before alpha, with plain titles and one project; gone again afterwards."""
+    f = site["root"] / "shelves.json"
+    f.write_text(json.dumps({"topics": {"First things": {"beta": "Beta, plainly", "alpha": "Alpha, plainly"}}, "projects": {"My project": ["alpha"]}}), encoding="utf-8")
+    publish(site)
+    yield f
+    f.unlink()
+    publish(site)
+
+
+def test_shelved_home_topic_and_ticks(browser, site, shelves):
+    """The home page: catch up, then topics; a topic is a numbered list in its own order that remembers what was watched,
+    and Back from a video returns to it."""
+    pg = open_page(browser, phone=True)
+    pg.goto(site["url"])
+    pg.locator(".home").wait_for(timeout=30000)
+    assert pg.locator("h2").all_inner_texts() == ["Catch up\n2 new ›", "Learn a topic"]      # no projects for a visitor
+    assert pg.evaluate("document.documentElement.scrollWidth") <= 390
+    pg.locator(".tile", has_text="First things").click()
+    assert pg.locator(".row .t").all_inner_texts() == ["Beta, plainly", "Alpha, plainly"]
+    assert pg.locator(".tag").all_inner_texts() == ["Start here"]
+    pg.locator(".row").first.click()
+    assert wait_for(pg, lambda: pg.locator("#player.on").count() == 1)
+    assert pg.locator("#ptitle").inner_text() == "Beta, plainly"
+    assert wait_for(pg, lambda: pg.locator("#vid").evaluate("(v) => v.readyState >= 1"))
+    pg.locator("#vid").evaluate("(v) => { v.currentTime = 8; }")
+    pg.locator("#back").click()
+    assert wait_for(pg, lambda: pg.locator("#player.on").count() == 0) and pg.locator(".view h1").inner_text() == "First things"
+    assert pg.locator(".row .bar").count() == 1                                              # left half-way
+    pg.locator(".num").first.click()
+    assert pg.locator(".num.ok").count() == 1 and pg.locator(".tag").all_inner_texts() == ["Next"]
+    assert pg.locator(".view .s").first.inner_text() == "1 of 2 watched"
+    pg.reload()
+    pg.locator(".view").wait_for(timeout=30000)
+    assert pg.locator(".num.ok").count() == 1                                                # kept, and the topic has its own link
+    pg.locator(".up").click()
+    assert pg.locator("h2").first.inner_text() == "Catch up\n1 new ›"
+    pg.locator("#q").fill("alpha first")                                                     # every word, in title or topic
+    assert wait_for(pg, lambda: pg.locator(".row .t").all_inner_texts() == ["Alpha, plainly"])
+    assert not pg.errors
+
+
+def test_projects_show_for_the_owner_only(browser, site, shelves):
+    pg = open_page(browser, phone=True)
+    pg.goto(site["url"] + "#mine")
+    assert wait_for(pg, lambda: pg.locator(".trio .tile").all_inner_texts() == ["My project\n1 video"])
+    assert not pg.errors
+
+
+def test_a_video_on_no_topic_stops_the_publish(site, shelves):
+    """A new video cannot go up unsorted: publish.py names it, and the site stays as it was."""
+    good = shelves.read_text()
+    shelves.write_text(json.dumps({"topics": {"First things": {"beta": "Beta, plainly"}}, "projects": {}}), encoding="utf-8")
+    with pytest.raises(AssertionError, match="on no topic.*alpha"):
+        publish(site)
+    shelves.write_text(good)
